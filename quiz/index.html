@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KCA + CBA Prep Exam</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface-hover: #22252f;
+      --border: #2a2d3a;
+      --text: #e4e4e7;
+      --text-muted: #9ca3af;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.1);
+      --green-border: rgba(34, 197, 94, 0.4);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.1);
+      --red-border: rgba(239, 68, 68, 0.4);
+      --kyverno: #f59e0b;
+      --backstage: #06b6d4;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Stats Bar */
+    .stats-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .stats-bar .progress-text {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .stats-bar .progress-text strong {
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    .stats-group {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .stat-pass { color: var(--green); }
+    .stat-fail { color: var(--red); }
+    .stat-rate { color: var(--primary); }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-top: 12px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+
+    /* Question Card */
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-kyverno {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--kyverno);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .badge-backstage {
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--backstage);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+
+    .domain-label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .question-text {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 16px 0 24px;
+      line-height: 1.5;
+    }
+
+    /* Choices */
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      color: var(--text);
+      font-size: 15px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      line-height: 1.5;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: var(--primary);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+    }
+
+    .choice-btn.correct {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .choice-btn.incorrect {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    .choice-btn.reveal-correct {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    /* Explanation */
+    .explanation {
+      margin-top: 20px;
+      padding: 16px 20px;
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .explanation.show {
+      display: block;
+    }
+
+    .explanation strong {
+      color: var(--text);
+    }
+
+    /* Next Button */
+    .next-btn {
+      display: none;
+      margin-top: 24px;
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .next-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .next-btn.show {
+      display: block;
+    }
+
+    /* Start & Results Screen */
+    .screen {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 48px 32px;
+      text-align: center;
+    }
+
+    .screen h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .screen p {
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      font-size: 15px;
+    }
+
+    .start-btn {
+      padding: 14px 48px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .start-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Results */
+    .result-score {
+      font-size: 64px;
+      font-weight: 800;
+      margin: 16px 0 4px;
+    }
+
+    .result-pass { color: var(--green); }
+    .result-fail { color: var(--red); }
+
+    .result-label {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 32px;
+    }
+
+    .result-breakdown {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+      text-align: left;
+    }
+
+    .breakdown-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+
+    .breakdown-card h3 {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .breakdown-card .score {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .breakdown-card .detail {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .domain-breakdown {
+      margin: 24px 0;
+      text-align: left;
+    }
+
+    .domain-breakdown h3 {
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    .domain-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .domain-row:last-child {
+      border-bottom: none;
+    }
+
+    .domain-row .domain-name {
+      color: var(--text-muted);
+    }
+
+    .domain-row .domain-score {
+      font-weight: 600;
+    }
+
+    /* Restart Button */
+    .restart-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 12px;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .restart-btn:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 600px) {
+      .container { padding: 12px; }
+      .question-card { padding: 20px; }
+      .screen { padding: 32px 20px; }
+      .question-text { font-size: 16px; }
+      .stats-bar { padding: 12px 16px; }
+      .result-breakdown { grid-template-columns: 1fr; }
+      .result-score { font-size: 48px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="screen">
+      <h1>KCA + CBA Prep Exam</h1>
+      <p>120 multiple-choice questions<br>60 Kyverno (KCA) + 60 Backstage (CBA)<br>Questions are randomized each attempt</p>
+      <button class="start-btn" onclick="startQuiz()">Start Exam</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="hidden">
+      <div class="stats-bar">
+        <div class="progress-text">
+          Question <strong id="q-current">1</strong> / <strong id="q-total">120</strong>
+        </div>
+        <div class="stats-group">
+          <div class="stat">
+            <div class="stat-value stat-pass" id="stat-correct">0</div>
+            <div class="stat-label">Correct</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value stat-fail" id="stat-wrong">0</div>
+            <div class="stat-label">Wrong</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value stat-rate" id="stat-rate">0%</div>
+            <div class="stat-label">Pass Rate</div>
+          </div>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-header">
+          <span id="q-badge" class="badge"></span>
+          <span style="display: flex; align-items: center; gap: 12px;">
+            <span id="q-domain" class="domain-label"></span>
+            <button class="restart-btn" onclick="restartSession()">Restart</button>
+          </span>
+        </div>
+        <div id="q-text" class="question-text"></div>
+        <div id="q-choices" class="choices"></div>
+        <div id="q-explanation" class="explanation"></div>
+        <button id="next-btn" class="next-btn" onclick="nextQuestion()">Next Question</button>
+      </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="results-screen" class="hidden screen">
+      <h1>Exam Complete</h1>
+      <div id="result-score" class="result-score"></div>
+      <div id="result-label" class="result-label"></div>
+
+      <div class="result-breakdown">
+        <div class="breakdown-card">
+          <h3>Kyverno (KCA)</h3>
+          <div class="score" id="kyverno-score"></div>
+          <div class="detail" id="kyverno-detail"></div>
+        </div>
+        <div class="breakdown-card">
+          <h3>Backstage (CBA)</h3>
+          <div class="score" id="backstage-score"></div>
+          <div class="detail" id="backstage-detail"></div>
+        </div>
+      </div>
+
+      <div class="domain-breakdown" id="domain-breakdown">
+        <h3>Breakdown by Domain</h3>
+      </div>
+
+      <button class="start-btn" onclick="restartQuiz()" style="margin-top: 24px;">Retake Exam</button>
+    </div>
+
+  </div>
+
+  <script src="quiz.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,1682 @@
+[
+  {
+    "id": 1,
+    "topic": "kyverno",
+    "domain": "Fundamentals",
+    "question": "What type of Kubernetes component is Kyverno?",
+    "choices": [
+      "A) A static admission controller compiled into the API server",
+      "B) A dynamic admission controller that registers webhooks at runtime",
+      "C) A kubectl plugin that validates manifests before applying",
+      "D) A CRD controller that only watches custom resources"
+    ],
+    "answer": "B",
+    "explanation": "Kyverno operates as a dynamic admission controller. It registers MutatingWebhookConfiguration and ValidatingWebhookConfiguration resources with the Kubernetes API server at runtime, unlike static admission controllers which are compiled into the API server binary."
+  },
+  {
+    "id": 2,
+    "topic": "kyverno",
+    "domain": "Fundamentals",
+    "question": "What language are Kyverno policies written in?",
+    "choices": [
+      "A) Rego (Open Policy Agent)",
+      "B) CEL (Common Expression Language)",
+      "C) YAML",
+      "D) JSON Schema"
+    ],
+    "answer": "C",
+    "explanation": "Kyverno policies are written in YAML. This is one of Kyverno's key differentiators -- no new programming language is required. Policies are defined as Kubernetes-native YAML manifests."
+  },
+  {
+    "id": 3,
+    "topic": "kyverno",
+    "domain": "Fundamentals",
+    "question": "Which of the following is NOT a type of action that a Kyverno rule can perform?",
+    "choices": [
+      "A) Validate",
+      "B) Mutate",
+      "C) Generate",
+      "D) Schedule"
+    ],
+    "answer": "D",
+    "explanation": "Kyverno rules can validate, mutate, generate, verify images, and clean up resources. 'Schedule' is not a Kyverno rule action. Cleanup policies use a cron schedule, but the action is cleanup, not schedule."
+  },
+  {
+    "id": 4,
+    "topic": "kyverno",
+    "domain": "Fundamentals",
+    "question": "What is the difference between a ClusterPolicy and a Policy in Kyverno?",
+    "choices": [
+      "A) ClusterPolicy applies only to cluster-scoped resources; Policy applies to namespaced resources",
+      "B) ClusterPolicy is cluster-scoped and applies to all namespaces; Policy is namespace-scoped",
+      "C) ClusterPolicy requires admin privileges; Policy can be created by any user",
+      "D) There is no difference; they are aliases for the same resource"
+    ],
+    "answer": "B",
+    "explanation": "A ClusterPolicy is cluster-scoped and can apply to resources across all namespaces. A Policy is namespace-scoped and applies only to resources within the namespace where it is deployed. Both can target the same types of resources."
+  },
+  {
+    "id": 5,
+    "topic": "kyverno",
+    "domain": "Fundamentals",
+    "question": "In the Kubernetes API request flow, which happens first when Kyverno is installed?",
+    "choices": [
+      "A) Validating admission webhooks, then mutating admission webhooks",
+      "B) Mutating admission webhooks, then validating admission webhooks",
+      "C) Both run simultaneously in parallel",
+      "D) The order depends on the policy's priority field"
+    ],
+    "answer": "B",
+    "explanation": "The Kubernetes admission flow runs mutating admission webhooks first, then validating admission webhooks. This means Kyverno's mutate rules execute before validate rules. After both pass, the resource is persisted to etcd, and then generate rules run."
+  },
+  {
+    "id": 6,
+    "topic": "kyverno",
+    "domain": "Fundamentals",
+    "question": "Which API version is used for ClusterPolicy and Policy resources?",
+    "choices": [
+      "A) kyverno.io/v2",
+      "B) kyverno.io/v1",
+      "C) kyverno.io/v1beta1",
+      "D) policy.kyverno.io/v1"
+    ],
+    "answer": "B",
+    "explanation": "ClusterPolicy and Policy resources use apiVersion: kyverno.io/v1. CleanupPolicy and ClusterCleanupPolicy use kyverno.io/v2. PolicyException uses kyverno.io/v2beta1."
+  },
+  {
+    "id": 7,
+    "topic": "kyverno",
+    "domain": "Fundamentals",
+    "question": "What does the Kyverno pattern wildcard `?*` match?",
+    "choices": [
+      "A) Exactly one character",
+      "B) Any string including empty strings",
+      "C) Any non-empty string",
+      "D) Any string containing a question mark"
+    ],
+    "answer": "C",
+    "explanation": "The pattern `?*` matches any non-empty string. The `*` alone matches any string including empty, while `?*` requires at least one character to be present. This is commonly used to validate that a label has a non-empty value."
+  },
+  {
+    "id": 8,
+    "topic": "kyverno",
+    "domain": "Fundamentals",
+    "question": "What happens to images that pass a verifyImages rule in Kyverno?",
+    "choices": [
+      "A) They are allowed without modification",
+      "B) They are mutated to use the image digest instead of the tag",
+      "C) They are annotated with a verification timestamp",
+      "D) They are cached in Kyverno's internal registry"
+    ],
+    "answer": "B",
+    "explanation": "Images that pass verification are mutated to use the digest (e.g., @sha256:abc123) instead of the tag. This ensures immutability -- even if the tag is later changed to point to a different image, the pod will use the verified image."
+  },
+  {
+    "id": 9,
+    "topic": "kyverno",
+    "domain": "Fundamentals",
+    "question": "Which annotation is used to set the severity level of a Kyverno policy?",
+    "choices": [
+      "A) kyverno.io/severity",
+      "B) policies.kyverno.io/severity",
+      "C) policy.kubernetes.io/severity",
+      "D) kyverno.io/policy-severity"
+    ],
+    "answer": "B",
+    "explanation": "The annotation `policies.kyverno.io/severity` sets the severity level. Valid values are low, medium, high, and critical. Other standard annotations include policies.kyverno.io/title, policies.kyverno.io/category, and policies.kyverno.io/description."
+  },
+  {
+    "id": 10,
+    "topic": "kyverno",
+    "domain": "Fundamentals",
+    "question": "What does the pattern `!*:latest` match in a Kyverno policy?",
+    "choices": [
+      "A) Only strings that end with :latest",
+      "B) Any string that does NOT end with :latest",
+      "C) Any string that contains the word 'latest'",
+      "D) Only the literal string ':latest'"
+    ],
+    "answer": "B",
+    "explanation": "The `!` prefix is a negation operator. `!*:latest` matches anything that does NOT end with `:latest`. This is commonly used in image validation policies to disallow the use of the mutable :latest tag."
+  },
+  {
+    "id": 11,
+    "topic": "kyverno",
+    "domain": "Fundamentals",
+    "question": "When does a Kyverno generate rule execute in the admission flow?",
+    "choices": [
+      "A) Before mutating webhooks",
+      "B) Between mutating and validating webhooks",
+      "C) After the resource is persisted to etcd",
+      "D) During the authentication phase"
+    ],
+    "answer": "C",
+    "explanation": "Generate rules run after the triggering resource is persisted to etcd. The flow is: Authentication -> Authorization -> Mutating Webhooks -> Validating Webhooks -> Persist to etcd -> Generate Controller creates the new resource."
+  },
+  {
+    "id": 12,
+    "topic": "kyverno",
+    "domain": "Installation",
+    "question": "What is the correct Helm command to install Kyverno?",
+    "choices": [
+      "A) helm install kyverno kyverno/kyverno-operator -n kyverno",
+      "B) helm install kyverno kyverno/kyverno -n kyverno --create-namespace",
+      "C) helm install kyverno stable/kyverno -n kyverno --create-namespace",
+      "D) helm install kyverno bitnami/kyverno -n kyverno"
+    ],
+    "answer": "B",
+    "explanation": "The standard Kyverno Helm installation uses the official chart repository (kyverno/kyverno) with --create-namespace to create the kyverno namespace. The Helm repo is added first with: helm repo add kyverno https://kyverno.github.io/kyverno/"
+  },
+  {
+    "id": 13,
+    "topic": "kyverno",
+    "domain": "Installation",
+    "question": "How many controller pods does a standard Kyverno installation deploy?",
+    "choices": [
+      "A) 1 (kyverno-controller)",
+      "B) 2 (admission-controller, background-controller)",
+      "C) 4 (admission, background, cleanup, reports controllers)",
+      "D) 3 (admission, policy, webhook controllers)"
+    ],
+    "answer": "C",
+    "explanation": "A standard Kyverno installation deploys 4 controller pods: kyverno-admission-controller (handles webhook requests), kyverno-background-controller (background scans and generate rules), kyverno-cleanup-controller (cleanup policies), and kyverno-reports-controller (generates policy reports)."
+  },
+  {
+    "id": 14,
+    "topic": "kyverno",
+    "domain": "Installation",
+    "question": "Which Kyverno controller pod handles webhook admission requests?",
+    "choices": [
+      "A) kyverno-background-controller",
+      "B) kyverno-admission-controller",
+      "C) kyverno-reports-controller",
+      "D) kyverno-webhook-controller"
+    ],
+    "answer": "B",
+    "explanation": "The kyverno-admission-controller handles incoming webhook requests from the Kubernetes API server. The background-controller handles background scans and generate rules, the cleanup-controller handles cleanup policies, and the reports-controller generates policy reports."
+  },
+  {
+    "id": 15,
+    "topic": "kyverno",
+    "domain": "Installation",
+    "question": "What happens if you delete a Kyverno CRD?",
+    "choices": [
+      "A) Only the CRD definition is removed; existing resources are preserved",
+      "B) All resources of that CRD type are also deleted",
+      "C) Kyverno automatically recreates the CRD",
+      "D) The Helm release enters a failed state"
+    ],
+    "answer": "B",
+    "explanation": "Deleting a CRD in Kubernetes deletes ALL resources of that type. This is a destructive operation. For example, deleting the clusterpolicies.kyverno.io CRD would delete all ClusterPolicy resources in the cluster."
+  },
+  {
+    "id": 16,
+    "topic": "kyverno",
+    "domain": "Installation",
+    "question": "Does Helm automatically upgrade Kyverno CRDs during `helm upgrade`?",
+    "choices": [
+      "A) Yes, Helm always upgrades CRDs automatically",
+      "B) No, Helm does not automatically upgrade CRDs by design",
+      "C) Only if the --upgrade-crds flag is set",
+      "D) Only for minor version upgrades"
+    ],
+    "answer": "B",
+    "explanation": "Helm does NOT automatically upgrade CRDs by design, because CRD changes can be destructive (field removal can delete data). Manual CRD application may be needed before running helm upgrade. Always check the release notes for CRD changes."
+  },
+  {
+    "id": 17,
+    "topic": "kyverno",
+    "domain": "Installation",
+    "question": "What is the default value of the --backgroundScanInterval flag?",
+    "choices": [
+      "A) 15m",
+      "B) 30m",
+      "C) 1h",
+      "D) 24h"
+    ],
+    "answer": "C",
+    "explanation": "The default background scan interval is 1 hour (1h). This controls how often Kyverno scans existing resources against policies with background: true. This can be configured via the --backgroundScanInterval controller flag."
+  },
+  {
+    "id": 18,
+    "topic": "kyverno",
+    "domain": "Installation",
+    "question": "For a production Kyverno installation, what is the recommended minimum number of admission controller replicas?",
+    "choices": [
+      "A) 1",
+      "B) 2",
+      "C) 3",
+      "D) 5"
+    ],
+    "answer": "C",
+    "explanation": "The recommended minimum for production is at least 3 replicas of the admission controller for high availability. Controllers use leader election to avoid duplicate work, and Pod Disruption Budgets (PDBs) are created by the Helm chart."
+  },
+  {
+    "id": 19,
+    "topic": "kyverno",
+    "domain": "Installation",
+    "question": "If Kyverno is unavailable and `failurePolicy` is set to `Ignore`, what happens to API requests?",
+    "choices": [
+      "A) All API requests are blocked until Kyverno recovers",
+      "B) Requests are queued and processed when Kyverno comes back",
+      "C) Requests are allowed through without policy enforcement",
+      "D) Only read requests are allowed; write requests are blocked"
+    ],
+    "answer": "C",
+    "explanation": "With failurePolicy: Ignore (fail-open), requests are allowed through without enforcement when Kyverno is unavailable. With failurePolicy: Fail (fail-closed), requests would be blocked. The flag --forceFailurePolicyIgnore can override all policies to fail-open."
+  },
+  {
+    "id": 20,
+    "topic": "kyverno",
+    "domain": "Installation",
+    "question": "Which command shows the revision history of a Kyverno Helm release?",
+    "choices": [
+      "A) helm status kyverno -n kyverno",
+      "B) helm history kyverno -n kyverno",
+      "C) helm list -n kyverno --history",
+      "D) helm get revision kyverno -n kyverno"
+    ],
+    "answer": "B",
+    "explanation": "The command `helm history kyverno -n kyverno` shows the revision history, including each upgrade and its status. This is useful for identifying which revision to rollback to with `helm rollback kyverno <revision> -n kyverno`."
+  },
+  {
+    "id": 21,
+    "topic": "kyverno",
+    "domain": "Installation",
+    "question": "What is the default webhook timeout in Kyverno?",
+    "choices": [
+      "A) 5 seconds",
+      "B) 10 seconds",
+      "C) 30 seconds",
+      "D) 60 seconds"
+    ],
+    "answer": "B",
+    "explanation": "The default webhook timeout is 10 seconds, configured via the --webhookTimeout flag. If policy evaluation takes longer than this, the behavior depends on the failurePolicy setting (Fail blocks the request, Ignore allows it)."
+  },
+  {
+    "id": 22,
+    "topic": "kyverno",
+    "domain": "Installation",
+    "question": "Which Kyverno controller flag controls the log output format?",
+    "choices": [
+      "A) --logFormat",
+      "B) --loggingFormat",
+      "C) --log-output",
+      "D) --output-format"
+    ],
+    "answer": "B",
+    "explanation": "The --loggingFormat flag controls the log output format. Valid values are 'text' (default) and 'json'. JSON format is useful for structured logging and log aggregation systems. Log verbosity is controlled separately with the --v flag."
+  },
+  {
+    "id": 23,
+    "topic": "kyverno",
+    "domain": "CLI",
+    "question": "Which command evaluates a Kyverno policy against a resource file locally without a cluster?",
+    "choices": [
+      "A) kyverno test policy.yaml --resource pod.yaml",
+      "B) kyverno apply policy.yaml --resource pod.yaml",
+      "C) kyverno validate policy.yaml --resource pod.yaml",
+      "D) kyverno check policy.yaml --resource pod.yaml"
+    ],
+    "answer": "B",
+    "explanation": "The `kyverno apply` command evaluates a policy against resources locally without requiring a live cluster. The --resource flag specifies the resource file(s) to test against. This is useful for CI/CD pipelines and local development."
+  },
+  {
+    "id": 24,
+    "topic": "kyverno",
+    "domain": "CLI",
+    "question": "What file does `kyverno test` expect to find in a test directory?",
+    "choices": [
+      "A) test-config.yaml",
+      "B) kyverno-test.yaml",
+      "C) test-suite.yaml",
+      "D) policy-test.yaml"
+    ],
+    "answer": "B",
+    "explanation": "The `kyverno test` command expects a kyverno-test.yaml file in the test directory. This file uses apiVersion: cli.kyverno.io/v1alpha1, kind: Test, and defines the policies, resources, and expected results for the test suite."
+  },
+  {
+    "id": 25,
+    "topic": "kyverno",
+    "domain": "CLI",
+    "question": "In a Kyverno test definition, what result value indicates a resource violates the policy?",
+    "choices": [
+      "A) error",
+      "B) violation",
+      "C) fail",
+      "D) reject"
+    ],
+    "answer": "C",
+    "explanation": "The result value 'fail' indicates that a resource violates the policy. Other valid result values are: pass (complies), skip (rule does not apply), warn (warning issued), and error (evaluation error)."
+  },
+  {
+    "id": 26,
+    "topic": "kyverno",
+    "domain": "CLI",
+    "question": "What expression language does Kyverno use for data access and transformation within policies?",
+    "choices": [
+      "A) JSONPath",
+      "B) JMESPath",
+      "C) XPath",
+      "D) CEL"
+    ],
+    "answer": "B",
+    "explanation": "Kyverno uses JMESPath (JSON Matching Expression paths) for accessing and transforming data within policies. The `kyverno jp` command provides an interactive mode for testing JMESPath expressions. Kyverno also adds custom JMESPath functions like compare(), contains(), and regex_match()."
+  },
+  {
+    "id": 27,
+    "topic": "kyverno",
+    "domain": "CLI",
+    "question": "How can the Kyverno CLI be used as a kubectl plugin?",
+    "choices": [
+      "A) Install via `kubectl plugin install kyverno`",
+      "B) The binary must be named kubectl-kyverno and placed in PATH",
+      "C) Add `plugin: true` to the kyverno config file",
+      "D) It cannot be used as a kubectl plugin"
+    ],
+    "answer": "B",
+    "explanation": "When the Kyverno CLI binary is named kubectl-kyverno and placed in the system PATH, it can be invoked as `kubectl kyverno ...`. This follows the standard kubectl plugin naming convention where kubectl-<name> becomes `kubectl <name>`."
+  },
+  {
+    "id": 28,
+    "topic": "kyverno",
+    "domain": "CLI",
+    "question": "Which `kyverno apply` flag outputs the results as a PolicyReport resource?",
+    "choices": [
+      "A) --output policyreport",
+      "B) --format report",
+      "C) --policy-report",
+      "D) --report-output"
+    ],
+    "answer": "C",
+    "explanation": "The --policy-report flag on `kyverno apply` outputs the results formatted as a PolicyReport resource. This is useful for generating policy compliance reports in CI/CD pipelines or for integration with reporting tools."
+  },
+  {
+    "id": 29,
+    "topic": "kyverno",
+    "domain": "CLI",
+    "question": "What does the `skip` result mean in a Kyverno test definition?",
+    "choices": [
+      "A) The test was skipped due to an error",
+      "B) The rule does not apply to the resource (e.g., conditional anchor prevents mutation)",
+      "C) The resource was not found",
+      "D) The policy is disabled"
+    ],
+    "answer": "B",
+    "explanation": "A 'skip' result means the rule does not apply to the resource. For example, in a mutation policy with a conditional anchor `+(key): value`, if the key already exists, the mutation is skipped and the existing value is preserved. The test result should be 'skip'."
+  },
+  {
+    "id": 30,
+    "topic": "kyverno",
+    "domain": "Applying Policies",
+    "question": "What is the kubectl short name for ClusterPolicy?",
+    "choices": [
+      "A) cp",
+      "B) cpol",
+      "C) clusterpol",
+      "D) kpol"
+    ],
+    "answer": "B",
+    "explanation": "The kubectl short name for ClusterPolicy is 'cpol'. For namespace-scoped Policy, the short name is 'pol'. You can use these with kubectl commands like: kubectl get cpol, kubectl describe cpol <name>."
+  },
+  {
+    "id": 31,
+    "topic": "kyverno",
+    "domain": "Applying Policies",
+    "question": "When you delete a Kyverno policy, what happens to existing resources that were validated by it?",
+    "choices": [
+      "A) They are also deleted",
+      "B) They are marked as non-compliant",
+      "C) They are not affected",
+      "D) They are re-validated against remaining policies"
+    ],
+    "answer": "C",
+    "explanation": "Existing resources are not affected when a policy is deleted. Policies only evaluate resources at admission time (and during background scans). Deleting a policy simply stops future enforcement. The exception is generated resources with synchronize: true, which are cleaned up."
+  },
+  {
+    "id": 32,
+    "topic": "kyverno",
+    "domain": "Applying Policies",
+    "question": "In Kyverno resource selection, what is the difference between `match.any` and `match.all`?",
+    "choices": [
+      "A) any matches any resource type; all matches all resource types",
+      "B) any uses OR logic; all uses AND logic",
+      "C) any is for namespaced resources; all is for cluster-scoped resources",
+      "D) They are interchangeable"
+    ],
+    "answer": "B",
+    "explanation": "match.any uses OR logic -- a resource matches if ANY of the conditions are true. match.all uses AND logic -- a resource must match ALL conditions. For example, match.any with two kinds means either kind triggers the rule."
+  },
+  {
+    "id": 33,
+    "topic": "kyverno",
+    "domain": "Applying Policies",
+    "question": "What does `validationFailureAction: Audit` do?",
+    "choices": [
+      "A) Blocks the non-compliant resource and logs the violation",
+      "B) Allows the resource but creates a PolicyReport entry",
+      "C) Sends an alert to the cluster administrator",
+      "D) Queues the resource for manual approval"
+    ],
+    "answer": "B",
+    "explanation": "With validationFailureAction: Audit, non-compliant resources are allowed through but a 'fail' entry is created in the PolicyReport. This is useful for visibility and gradual rollout before switching to Enforce mode, which blocks non-compliant resources."
+  },
+  {
+    "id": 34,
+    "topic": "kyverno",
+    "domain": "Applying Policies",
+    "question": "A Kyverno policy has `background: false`. What does this mean?",
+    "choices": [
+      "A) The policy only runs during background scans",
+      "B) The policy does not scan existing resources; it only evaluates at admission time",
+      "C) The policy runs silently without logging",
+      "D) The policy is disabled"
+    ],
+    "answer": "B",
+    "explanation": "When background: false, the policy only evaluates resources at admission time (create/update) and does not scan existing resources during background scans. This is appropriate for mutation policies (mutations only happen at admission) and rules that use admission-specific variables like request.operation."
+  },
+  {
+    "id": 35,
+    "topic": "kyverno",
+    "domain": "Applying Policies",
+    "question": "Which field in a Kyverno policy determines how the webhook behaves when Kyverno is unavailable?",
+    "choices": [
+      "A) validationFailureAction",
+      "B) failurePolicy",
+      "C) background",
+      "D) webhookFailureMode"
+    ],
+    "answer": "B",
+    "explanation": "The failurePolicy field determines webhook behavior when Kyverno is unavailable. 'Fail' blocks requests (fail-closed), 'Ignore' allows requests through (fail-open). This is different from validationFailureAction, which controls behavior when a resource violates the policy."
+  },
+  {
+    "id": 36,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "In a Kyverno validate rule, what does the pattern operator `\">0\"` mean?",
+    "choices": [
+      "A) The value must be the string '>0'",
+      "B) The value must be numerically greater than 0",
+      "C) The value must start with a '>' character",
+      "D) The value must be a positive string"
+    ],
+    "answer": "B",
+    "explanation": "The pattern operator >0 means the numeric value must be greater than 0. Kyverno supports numeric comparison operators in patterns including >, >=, <, <=, and range expressions like '>=1 & <=10'."
+  },
+  {
+    "id": 37,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "What is the difference between pattern-based validation and deny-based validation in Kyverno?",
+    "choices": [
+      "A) Pattern-based uses YAML structure matching; deny-based uses conditions with operators",
+      "B) Pattern-based blocks resources; deny-based only warns",
+      "C) Pattern-based is for pods; deny-based is for all resources",
+      "D) There is no difference; they are the same mechanism"
+    ],
+    "answer": "A",
+    "explanation": "Pattern-based validation provides a YAML structure that resources must match. Deny-based validation uses a 'deny' block with 'conditions' and operators like Equals, GreaterThan, In, NotIn, etc. Deny-based is more flexible for complex conditional logic."
+  },
+  {
+    "id": 38,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "What happens when a precondition in a Kyverno rule fails?",
+    "choices": [
+      "A) The resource is rejected",
+      "B) The rule is skipped (not evaluated)",
+      "C) An error is logged",
+      "D) The rule is applied with default values"
+    ],
+    "answer": "B",
+    "explanation": "If a precondition fails, the rule is skipped -- it is not evaluated at all. Preconditions are checks that must pass before a rule runs. A failed precondition does NOT reject the resource; it simply means the rule does not apply to that particular request."
+  },
+  {
+    "id": 39,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "Which mutation method is most commonly used in Kyverno?",
+    "choices": [
+      "A) patchesJson6902",
+      "B) patchStrategicMerge",
+      "C) jsonPatch",
+      "D) overlay"
+    ],
+    "answer": "B",
+    "explanation": "patchStrategicMerge is the most commonly used mutation method. It merges the provided patch with the resource using Kubernetes strategic merge patch semantics. patchesJson6902 (RFC 6902 JSON Patch) is an alternative for more precise operations like array manipulation by index or field removal."
+  },
+  {
+    "id": 40,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "What does the conditional anchor `+(key): value` mean in a Kyverno mutation rule?",
+    "choices": [
+      "A) The key must exist for the mutation to apply",
+      "B) Add the key with the value only if the key is not already present",
+      "C) Replace the value if the key exists",
+      "D) The key is required and must match the value"
+    ],
+    "answer": "B",
+    "explanation": "The `+(key): value` anchor means 'add if not present'. If the key already exists on the resource, the existing value is preserved. This is useful for adding default labels or annotations without overwriting user-specified values."
+  },
+  {
+    "id": 41,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "A mutation policy adds default labels using `+(managed-by): kyverno`. A Pod is created with `managed-by: helm` already set. What happens?",
+    "choices": [
+      "A) The label is overwritten to 'kyverno'",
+      "B) The existing label 'helm' is preserved",
+      "C) The Pod is rejected",
+      "D) Both values are merged into a comma-separated list"
+    ],
+    "answer": "B",
+    "explanation": "The `+()` anchor (add if not present) preserves existing values. Since the Pod already has managed-by: helm, Kyverno does not overwrite it. The mutation is skipped for that specific field while other fields without the anchor may still be mutated."
+  },
+  {
+    "id": 42,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "Why should mutation policies typically set `background: false`?",
+    "choices": [
+      "A) Mutations require elevated permissions",
+      "B) Mutations can only happen at admission time, not during background scans",
+      "C) Background scans would create duplicate resources",
+      "D) Mutation policies don't support the background field"
+    ],
+    "answer": "B",
+    "explanation": "Mutations only occur at admission time when a resource is being created or updated. Background scans evaluate existing resources for compliance but cannot modify them. Therefore, mutation policies should set background: false since background scanning serves no purpose for them."
+  },
+  {
+    "id": 43,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "In a Kyverno generate rule, what does `synchronize: true` do?",
+    "choices": [
+      "A) Syncs policies across clusters",
+      "B) Keeps the generated resource in sync -- recreates if deleted, updates if policy changes",
+      "C) Synchronizes the generation with other controllers",
+      "D) Ensures the generate rule runs synchronously"
+    ],
+    "answer": "B",
+    "explanation": "With synchronize: true, generated resources are kept in sync with the policy. If the generated resource is deleted, it is recreated. If the policy is updated, the generated resource is updated. If the policy is deleted, the generated resource is also deleted."
+  },
+  {
+    "id": 44,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "What is the difference between `generate.data` and `generate.clone`?",
+    "choices": [
+      "A) data creates from an inline template; clone copies an existing resource",
+      "B) data is for Secrets; clone is for ConfigMaps",
+      "C) data creates mutable resources; clone creates immutable ones",
+      "D) They are aliases for the same field"
+    ],
+    "answer": "A",
+    "explanation": "generate.data specifies the resource inline as a template within the policy. generate.clone copies an existing resource from another namespace. Data is useful for creating resources from scratch, while clone is useful for replicating existing configurations."
+  },
+  {
+    "id": 45,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "Which Kyverno rule type is used to verify container image signatures?",
+    "choices": [
+      "A) validate with an imageVerification field",
+      "B) verifyImages",
+      "C) mutate with a signatureCheck field",
+      "D) imagePolicy"
+    ],
+    "answer": "B",
+    "explanation": "The verifyImages rule type is specifically designed for validating container image signatures and attestations using cosign/sigstore. It supports key-based, keyless (sigstore), and certificate-based verification. It's a distinct rule type, not a sub-field of validate or mutate."
+  },
+  {
+    "id": 46,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "What variable contains the type of operation being performed (CREATE, UPDATE, DELETE)?",
+    "choices": [
+      "A) request.type",
+      "B) request.action",
+      "C) request.operation",
+      "D) request.method"
+    ],
+    "answer": "C",
+    "explanation": "The variable request.operation contains the admission operation type: CREATE, UPDATE, DELETE, or CONNECT. This is commonly used in preconditions to apply rules only for specific operations, e.g., only on CREATE."
+  },
+  {
+    "id": 47,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "How are variables referenced in Kyverno policies?",
+    "choices": [
+      "A) ${variable.path}",
+      "B) {{ variable.path }}",
+      "C) $(variable.path)",
+      "D) {variable.path}"
+    ],
+    "answer": "B",
+    "explanation": "Variables in Kyverno use double curly braces: {{ variable.path }}. For example, {{ request.object.metadata.name }} references the resource name, and {{ request.operation }} references the admission operation type."
+  },
+  {
+    "id": 48,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "Which JSON Patch operation would you use to remove a field from a resource?",
+    "choices": [
+      "A) delete",
+      "B) remove",
+      "C) unset",
+      "D) clear"
+    ],
+    "answer": "B",
+    "explanation": "RFC 6902 JSON Patch uses the 'remove' operation to delete a field. Available operations are: add, remove, replace, move, copy, and test. JSON Patches (patchesJson6902) should be used instead of patchStrategicMerge when you need to remove fields."
+  },
+  {
+    "id": 49,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "What does Kyverno's autogen feature do?",
+    "choices": [
+      "A) Automatically generates new policies based on cluster state",
+      "B) Extends Pod-level rules to higher-level controllers like Deployments and StatefulSets",
+      "C) Auto-generates test cases for policies",
+      "D) Automatically creates documentation for policies"
+    ],
+    "answer": "B",
+    "explanation": "Autogen automatically extends Pod-level rules to higher-level controllers: Deployment, StatefulSet, DaemonSet, Job, CronJob, and ReplicaSet. Auto-generated rules are prefixed with 'autogen-' and target spec.template.spec (or spec.jobTemplate.spec.template.spec for CronJobs)."
+  },
+  {
+    "id": 50,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "How can you disable autogen for a specific policy?",
+    "choices": [
+      "A) Set spec.autogen: false",
+      "B) Add annotation pod-policies.kyverno.io/autogen-controllers: none",
+      "C) Use the --disableAutogen controller flag",
+      "D) Set spec.rules[].autogen: disabled"
+    ],
+    "answer": "B",
+    "explanation": "The annotation `pod-policies.kyverno.io/autogen-controllers: none` disables autogen for that specific policy. You can also specify which controllers to generate for, e.g., `DaemonSet,Deployment,StatefulSet` to limit autogen to only those controllers."
+  },
+  {
+    "id": 51,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "Which API version is used for CleanupPolicy resources?",
+    "choices": [
+      "A) kyverno.io/v1",
+      "B) kyverno.io/v2",
+      "C) kyverno.io/v1beta1",
+      "D) cleanup.kyverno.io/v1"
+    ],
+    "answer": "B",
+    "explanation": "CleanupPolicy and ClusterCleanupPolicy use apiVersion: kyverno.io/v2. This is different from ClusterPolicy/Policy which use kyverno.io/v1. Cleanup policies are a separate CRD from regular admission policies."
+  },
+  {
+    "id": 52,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "Which Kyverno controller handles cleanup policies?",
+    "choices": [
+      "A) kyverno-admission-controller",
+      "B) kyverno-background-controller",
+      "C) kyverno-cleanup-controller",
+      "D) kyverno-reports-controller"
+    ],
+    "answer": "C",
+    "explanation": "The kyverno-cleanup-controller handles cleanup policies. Cleanup policies are triggered by cron schedules, not admission events, so they are managed separately from the admission controller."
+  },
+  {
+    "id": 53,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "What cron expression runs a cleanup policy every 5 minutes?",
+    "choices": [
+      "A) 0/5 * * * *",
+      "B) */5 * * * *",
+      "C) 5 * * * *",
+      "D) * 5 * * *"
+    ],
+    "answer": "B",
+    "explanation": "The cron expression */5 * * * * runs every 5 minutes. The */5 in the minutes field means 'every 5th minute'. Other common patterns: 0 * * * * (hourly), 0 0 * * * (daily at midnight), 0 0 * * 0 (weekly on Sunday)."
+  },
+  {
+    "id": 54,
+    "topic": "kyverno",
+    "domain": "Writing Policies",
+    "question": "How can a Kyverno policy fetch data from the Kubernetes API for use in rule evaluation?",
+    "choices": [
+      "A) Using the spec.apiLookup field",
+      "B) Using context variables with apiCall and urlPath",
+      "C) Using the spec.externalData field",
+      "D) Kyverno cannot fetch data from the API during evaluation"
+    ],
+    "answer": "B",
+    "explanation": "Kyverno policies can define context variables that fetch data from the Kubernetes API using context.apiCall with a urlPath (the API endpoint) and jmesPath (to extract specific data from the response). This enables policies to make decisions based on cluster state."
+  },
+  {
+    "id": 55,
+    "topic": "kyverno",
+    "domain": "Reporting",
+    "question": "Which Kubernetes policy working group specification do Kyverno's policy reports follow?",
+    "choices": [
+      "A) kyverno.io/v1alpha2",
+      "B) wgpolicyk8s.io/v1alpha2",
+      "C) policy.k8s.io/v1",
+      "D) reports.kyverno.io/v1"
+    ],
+    "answer": "B",
+    "explanation": "Kyverno's PolicyReport and ClusterPolicyReport resources follow the Kubernetes Policy Working Group specification with apiVersion: wgpolicyk8s.io/v1alpha2. This is a standard specification, not Kyverno-specific."
+  },
+  {
+    "id": 56,
+    "topic": "kyverno",
+    "domain": "Reporting",
+    "question": "Are PolicyReports created for resources blocked by Enforce mode?",
+    "choices": [
+      "A) Yes, a 'blocked' entry is created",
+      "B) Yes, a 'fail' entry is created",
+      "C) No, because the resource was never created",
+      "D) No, only ClusterPolicyReports track Enforce violations"
+    ],
+    "answer": "C",
+    "explanation": "PolicyReports are NOT created for Enforce-mode violations because the resource is blocked and never persisted. Reports are only created for: Audit-mode violations (resource allowed but non-compliant) and background scan results against existing resources."
+  },
+  {
+    "id": 57,
+    "topic": "kyverno",
+    "domain": "Reporting",
+    "question": "What is the recommended strategy for rolling out a new Kyverno validation policy in production?",
+    "choices": [
+      "A) Deploy in Enforce mode immediately to prevent violations",
+      "B) Deploy in Audit mode first, review PolicyReports, then switch to Enforce",
+      "C) Deploy with background: false to avoid affecting existing workloads",
+      "D) Deploy in a test namespace first, then use ClusterPolicy"
+    ],
+    "answer": "B",
+    "explanation": "The recommended strategy is: 1) Deploy in Audit mode, 2) Monitor PolicyReports to understand the impact, 3) Review and adjust the policy as needed, 4) Switch to Enforce mode. This provides visibility into violations before blocking resources."
+  },
+  {
+    "id": 58,
+    "topic": "kyverno",
+    "domain": "Reporting",
+    "question": "Which Prometheus metric tracks the total number of admission requests processed by Kyverno?",
+    "choices": [
+      "A) kyverno_requests_total",
+      "B) kyverno_admission_requests_total",
+      "C) kyverno_webhook_requests_total",
+      "D) kyverno_policy_evaluations_total"
+    ],
+    "answer": "B",
+    "explanation": "The metric kyverno_admission_requests_total tracks the total number of admission requests processed. Other key metrics include kyverno_policy_results_total (results by policy/rule/result) and kyverno_policy_execution_duration_seconds (evaluation time)."
+  },
+  {
+    "id": 59,
+    "topic": "kyverno",
+    "domain": "Reporting",
+    "question": "How can you configure different enforcement actions per namespace in the same policy?",
+    "choices": [
+      "A) Create separate policies for each namespace",
+      "B) Use validationFailureActionOverrides with namespace-specific actions",
+      "C) Use match.namespaces with different rules",
+      "D) This is not possible in Kyverno"
+    ],
+    "answer": "B",
+    "explanation": "The validationFailureActionOverrides field allows setting different actions per namespace. For example, you can Enforce in production but Audit in development, all within the same policy. This enables gradual rollout across namespaces."
+  },
+  {
+    "id": 60,
+    "topic": "kyverno",
+    "domain": "Reporting",
+    "question": "Which open-source tool provides a web UI and Grafana dashboards for Kyverno PolicyReports?",
+    "choices": [
+      "A) Kyverno Dashboard",
+      "B) Policy Reporter",
+      "C) Kyverno Monitor",
+      "D) PolicyWatch"
+    ],
+    "answer": "B",
+    "explanation": "Policy Reporter is an open-source tool that reads PolicyReport resources and provides a web UI and Grafana dashboards for visualizing policy compliance. It integrates with Kyverno's standard PolicyReport format."
+  },
+  {
+    "id": 61,
+    "topic": "backstage",
+    "domain": "Development Workflow",
+    "question": "Which package manager does Backstage use?",
+    "choices": [
+      "A) npm",
+      "B) pnpm",
+      "C) Yarn",
+      "D) Bun"
+    ],
+    "answer": "C",
+    "explanation": "Backstage uses Yarn workspaces in a monorepo structure. Specifically, it uses Yarn Berry (v4.x), not Yarn Classic (v1). The Yarn version is pinned in both .yarnrc.yml (yarnPath) and package.json (packageManager field)."
+  },
+  {
+    "id": 62,
+    "topic": "backstage",
+    "domain": "Development Workflow",
+    "question": "What command starts both the frontend and backend during local development?",
+    "choices": [
+      "A) yarn dev",
+      "B) yarn start",
+      "C) yarn serve",
+      "D) yarn run dev:all"
+    ],
+    "answer": "B",
+    "explanation": "The command `yarn start` starts both the frontend and backend concurrently. Under the hood, the script runs 'dotenv -- backstage-cli repo start', which loads environment variables from .env and starts both packages."
+  },
+  {
+    "id": 63,
+    "topic": "backstage",
+    "domain": "Development Workflow",
+    "question": "During local development, what ports do the Backstage frontend and backend run on?",
+    "choices": [
+      "A) Frontend: 8080, Backend: 3000",
+      "B) Frontend: 3000, Backend: 7007",
+      "C) Frontend: 3000, Backend: 3001",
+      "D) Frontend: 5173, Backend: 7007"
+    ],
+    "answer": "B",
+    "explanation": "During local development, the frontend (React/webpack dev server) runs on port 3000 and the backend (Node.js/Express) runs on port 7007. In production, both are served on port 7007 via the plugin-app-backend."
+  },
+  {
+    "id": 64,
+    "topic": "backstage",
+    "domain": "Development Workflow",
+    "question": "What database does Backstage use during local development by default?",
+    "choices": [
+      "A) PostgreSQL",
+      "B) MySQL",
+      "C) In-memory SQLite",
+      "D) H2"
+    ],
+    "answer": "C",
+    "explanation": "Backstage uses an in-memory SQLite database (better-sqlite3 with connection ':memory:') during local development. This means data is NOT persisted across restarts. For production, PostgreSQL should be used."
+  },
+  {
+    "id": 65,
+    "topic": "backstage",
+    "domain": "Development Workflow",
+    "question": "What does `yarn tsc` do in a Backstage project?",
+    "choices": [
+      "A) Compiles TypeScript to JavaScript bundles",
+      "B) Performs a quick type-check with --skipLibCheck",
+      "C) Runs the TypeScript compiler in watch mode",
+      "D) Transpiles TypeScript using Babel"
+    ],
+    "answer": "B",
+    "explanation": "The `yarn tsc` command performs a quick TypeScript type-check using --skipLibCheck to skip checking .d.ts library files for faster execution. For a full check without shortcuts, use `yarn tsc:full` which runs with --skipLibCheck false --incremental false."
+  },
+  {
+    "id": 66,
+    "topic": "backstage",
+    "domain": "Development Workflow",
+    "question": "What is the Backstage Docker image build process?",
+    "choices": [
+      "A) A single `docker build` command handles everything",
+      "B) Build the backend first with `yarn build:backend`, then run `docker build`",
+      "C) Use `docker compose up --build` to build and run",
+      "D) Use the backstage-cli Docker plugin"
+    ],
+    "answer": "B",
+    "explanation": "Backstage uses a two-phase Docker build: first build the backend locally with `yarn build:backend` (which produces skeleton.tar.gz and bundle.tar.gz), then run `docker build` using the Dockerfile at packages/backend/Dockerfile with the repo root as context."
+  },
+  {
+    "id": 67,
+    "topic": "backstage",
+    "domain": "Development Workflow",
+    "question": "What are the two tar.gz files produced by `yarn build:backend`?",
+    "choices": [
+      "A) app.tar.gz and api.tar.gz",
+      "B) frontend.tar.gz and backend.tar.gz",
+      "C) skeleton.tar.gz and bundle.tar.gz",
+      "D) source.tar.gz and dist.tar.gz"
+    ],
+    "answer": "C",
+    "explanation": "yarn build:backend produces skeleton.tar.gz (only package.json files, used for a cacheable dependency install layer) and bundle.tar.gz (compiled backend code). This split exists specifically to optimize Docker layer caching -- dependencies only reinstall when package.json files change."
+  },
+  {
+    "id": 68,
+    "topic": "backstage",
+    "domain": "Development Workflow",
+    "question": "Which Node.js utility manages the Yarn version in a Backstage project?",
+    "choices": [
+      "A) nvm",
+      "B) volta",
+      "C) corepack",
+      "D) npx"
+    ],
+    "answer": "C",
+    "explanation": "Corepack is the Node.js utility used to manage Yarn versions. It is activated with `corepack enable`. The Yarn version is pinned in .yarnrc.yml (via yarnPath) and in package.json (via the packageManager field)."
+  },
+  {
+    "id": 69,
+    "topic": "backstage",
+    "domain": "Development Workflow",
+    "question": "What `nodeLinker` setting must be used for Backstage in .yarnrc.yml?",
+    "choices": [
+      "A) pnp (Plug'n'Play)",
+      "B) node-modules",
+      "C) pnpm",
+      "D) No nodeLinker setting is needed"
+    ],
+    "answer": "B",
+    "explanation": "The nodeLinker setting MUST be 'node-modules' for Backstage. Yarn Plug'n'Play (PnP) is NOT supported by Backstage. This setting ensures traditional node_modules directories are created."
+  },
+  {
+    "id": 70,
+    "topic": "backstage",
+    "domain": "Development Workflow",
+    "question": "What command scaffolds a new plugin or package in a Backstage project?",
+    "choices": [
+      "A) yarn create plugin",
+      "B) yarn new",
+      "C) backstage-cli create",
+      "D) npx @backstage/create-plugin"
+    ],
+    "answer": "B",
+    "explanation": "The `yarn new` command is run from the Backstage root directory to scaffold a new plugin or package. It provides an interactive prompt where you choose the type (frontend-plugin, backend-plugin, backend-module, etc.) and name."
+  },
+  {
+    "id": 71,
+    "topic": "backstage",
+    "domain": "Development Workflow",
+    "question": "In a Backstage monorepo, where are custom plugins created?",
+    "choices": [
+      "A) packages/plugins/",
+      "B) plugins/",
+      "C) src/plugins/",
+      "D) extensions/"
+    ],
+    "answer": "B",
+    "explanation": "Custom plugins are created in the plugins/ directory at the root of the Backstage project. The Yarn workspace configuration in root package.json includes both 'packages/*' and 'plugins/*' as workspace paths."
+  },
+  {
+    "id": 72,
+    "topic": "backstage",
+    "domain": "Development Workflow",
+    "question": "How does the Backstage backend depend on the frontend package?",
+    "choices": [
+      "A) Via an npm registry dependency",
+      "B) Via the link: protocol in package.json",
+      "C) Via a shared configuration file",
+      "D) They are independent; there is no dependency"
+    ],
+    "answer": "B",
+    "explanation": "The backend depends on the frontend via the link: protocol: '\"app\": \"link:../app\"' in the backend's package.json. This allows the backend to serve the frontend's built static files in production via the plugin-app-backend."
+  },
+  {
+    "id": 73,
+    "topic": "backstage",
+    "domain": "Development Workflow",
+    "question": "Which file declares the Backstage framework version in a project?",
+    "choices": [
+      "A) package.json",
+      "B) backstage.json",
+      "C) app-config.yaml",
+      "D) .backstagerc"
+    ],
+    "answer": "B",
+    "explanation": "The backstage.json file at the project root declares the Backstage framework version (e.g., version: \"1.47.0\"). This is separate from individual package versions in package.json and is used by the Backstage CLI for version management."
+  },
+  {
+    "id": 74,
+    "topic": "backstage",
+    "domain": "Development Workflow",
+    "question": "What does the `dotenv` part of the Backstage start script do?",
+    "choices": [
+      "A) Compiles environment-specific code",
+      "B) Loads environment variables from the .env file before starting",
+      "C) Creates a .env file from app-config.yaml",
+      "D) Validates that all required environment variables are set"
+    ],
+    "answer": "B",
+    "explanation": "The start script is 'dotenv -- backstage-cli repo start'. The `dotenv` command loads environment variables from the .env file before the backstage-cli starts the application. The .env file is gitignored and used for local development secrets."
+  },
+  {
+    "id": 75,
+    "topic": "backstage",
+    "domain": "Infrastructure",
+    "question": "Who originally built Backstage?",
+    "choices": [
+      "A) Google",
+      "B) Netflix",
+      "C) Spotify",
+      "D) Microsoft"
+    ],
+    "answer": "C",
+    "explanation": "Backstage was built by Spotify and later donated to the CNCF (Cloud Native Computing Foundation). It is an open-source developer portal platform/framework."
+  },
+  {
+    "id": 76,
+    "topic": "backstage",
+    "domain": "Infrastructure",
+    "question": "Backstage is best described as:",
+    "choices": [
+      "A) A ready-to-use developer portal application",
+      "B) A framework for building your own developer portal",
+      "C) A Kubernetes management dashboard",
+      "D) A CI/CD pipeline tool"
+    ],
+    "answer": "B",
+    "explanation": "Backstage is a framework, not a ready-to-use application. You build your own developer portal with it by customizing plugins, adding catalog entities, and configuring integrations. It provides the building blocks, not a finished product."
+  },
+  {
+    "id": 77,
+    "topic": "backstage",
+    "domain": "Infrastructure",
+    "question": "What function creates the Backstage backend instance in the new backend system?",
+    "choices": [
+      "A) createBackendApp()",
+      "B) createBackend()",
+      "C) new BackstageBackend()",
+      "D) initBackend()"
+    ],
+    "answer": "B",
+    "explanation": "The new backend system uses createBackend() from @backstage/backend-defaults. Plugins are added via backend.add(import('@backstage/plugin-...')), and the server starts with backend.start()."
+  },
+  {
+    "id": 78,
+    "topic": "backstage",
+    "domain": "Infrastructure",
+    "question": "In Backstage configuration, which file hierarchy is correct for config loading?",
+    "choices": [
+      "A) app-config.production.yaml overrides app-config.yaml overrides app-config.local.yaml",
+      "B) app-config.yaml is loaded first, then app-config.local.yaml, then app-config.production.yaml (when NODE_ENV=production)",
+      "C) Only one config file is loaded based on NODE_ENV",
+      "D) All config files are loaded alphabetically"
+    ],
+    "answer": "B",
+    "explanation": "Config files are merged in order, with later files overriding earlier ones: 1) app-config.yaml (always loaded), 2) app-config.local.yaml (always loaded, gitignored), 3) app-config.production.yaml (only when NODE_ENV=production)."
+  },
+  {
+    "id": 79,
+    "topic": "backstage",
+    "domain": "Infrastructure",
+    "question": "What is the default backend API port for Backstage?",
+    "choices": [
+      "A) 3000",
+      "B) 8080",
+      "C) 7007",
+      "D) 4000"
+    ],
+    "answer": "C",
+    "explanation": "The Backstage backend runs on port 7007 by default (both in development and production). In development, the frontend runs separately on port 3000. In production, the frontend is served by the backend on port 7007."
+  },
+  {
+    "id": 80,
+    "topic": "backstage",
+    "domain": "Infrastructure",
+    "question": "How do environment variables get substituted in Backstage config files?",
+    "choices": [
+      "A) Using %ENV_VAR% syntax",
+      "B) Using ${VAR_NAME} syntax",
+      "C) Using {{VAR_NAME}} syntax",
+      "D) Using process.env.VAR_NAME in the YAML"
+    ],
+    "answer": "B",
+    "explanation": "Backstage config files use the ${VAR_NAME} syntax for environment variable substitution. Variables are resolved at startup time. For example: token: ${GITHUB_TOKEN} in app-config.yaml."
+  },
+  {
+    "id": 81,
+    "topic": "backstage",
+    "domain": "Infrastructure",
+    "question": "In a production Backstage deployment, what database should replace SQLite?",
+    "choices": [
+      "A) MySQL",
+      "B) MongoDB",
+      "C) PostgreSQL",
+      "D) MariaDB"
+    ],
+    "answer": "C",
+    "explanation": "PostgreSQL is the recommended production database for Backstage, configured with client: pg in app-config.production.yaml. Connection details (host, port, user, password) are typically set via environment variables."
+  },
+  {
+    "id": 82,
+    "topic": "backstage",
+    "domain": "Infrastructure",
+    "question": "In production, how is the Backstage frontend served?",
+    "choices": [
+      "A) Via a separate Nginx container",
+      "B) By the plugin-app-backend on port 7007",
+      "C) Via a CDN",
+      "D) By a separate frontend pod on port 3000"
+    ],
+    "answer": "B",
+    "explanation": "In production, the plugin-app-backend serves the frontend's static files through the backend on port 7007. There is no separate frontend server -- everything runs on a single port. This is different from development where the frontend runs on port 3000."
+  },
+  {
+    "id": 83,
+    "topic": "backstage",
+    "domain": "Infrastructure",
+    "question": "What does the backend.listen configuration need to change for production?",
+    "choices": [
+      "A) Change port from 7007 to 80",
+      "B) Change from 'port: 7007' to ':7007' to bind to all interfaces",
+      "C) Add SSL certificate paths",
+      "D) No changes are needed"
+    ],
+    "answer": "B",
+    "explanation": "In development, the backend listens on 'port: 7007' (localhost only). In production, it must be changed to ':7007' (with the colon prefix) to bind to all network interfaces (0.0.0.0), allowing external traffic to reach the container."
+  },
+  {
+    "id": 84,
+    "topic": "backstage",
+    "domain": "Infrastructure",
+    "question": "Each backend plugin registers routes under which URL pattern?",
+    "choices": [
+      "A) /plugins/<plugin-id>/",
+      "B) /api/<plugin-id>/",
+      "C) /v1/<plugin-id>/",
+      "D) /backend/<plugin-id>/"
+    ],
+    "answer": "B",
+    "explanation": "Each backend plugin registers its API routes under /api/<plugin-id>/. For example: /api/catalog/entities, /api/auth/github/start, /api/scaffolder/v2/tasks, /api/techdocs/static/docs/..."
+  },
+  {
+    "id": 85,
+    "topic": "backstage",
+    "domain": "Infrastructure",
+    "question": "What is the naming convention for Backstage backend plugin modules?",
+    "choices": [
+      "A) plugin-<name>-extension-<feature>",
+      "B) plugin-<name>-module-<feature>",
+      "C) module-<name>-<feature>",
+      "D) @backstage/<name>-<feature>"
+    ],
+    "answer": "B",
+    "explanation": "Backend plugin modules follow the naming convention plugin-<name>-module-<feature>. Examples: plugin-auth-backend-module-github-provider, plugin-catalog-backend-module-scaffolder-entity-model, plugin-search-backend-module-catalog."
+  },
+  {
+    "id": 86,
+    "topic": "backstage",
+    "domain": "Infrastructure",
+    "question": "What is the `backstage-cli` responsible for in a Backstage project?",
+    "choices": [
+      "A) Only managing plugin installations",
+      "B) Wrapping webpack, Jest, ESLint, and other tools with Backstage-specific configurations",
+      "C) Only TypeScript compilation",
+      "D) Only Docker image building"
+    ],
+    "answer": "B",
+    "explanation": "The backstage-cli wraps webpack (bundling), Jest (testing), ESLint (linting), and other development tools with Backstage-specific configurations. Key commands include repo start, repo build, repo test, repo lint, package build, and new."
+  },
+  {
+    "id": 87,
+    "topic": "backstage",
+    "domain": "Infrastructure",
+    "question": "What is the purpose of the `auth` resolver `usernameMatchingUserEntityName`?",
+    "choices": [
+      "A) It creates new User entities for each login",
+      "B) It maps the GitHub username to a Backstage User entity's metadata.name",
+      "C) It validates passwords against the entity store",
+      "D) It generates random usernames for anonymous users"
+    ],
+    "answer": "B",
+    "explanation": "The usernameMatchingUserEntityName resolver maps the authenticated GitHub username to a Backstage User entity by matching it against the entity's metadata.name field. The User entity's name must match the GitHub username exactly."
+  },
+  {
+    "id": 88,
+    "topic": "backstage",
+    "domain": "Catalog",
+    "question": "How many entity kinds does the Backstage Catalog support?",
+    "choices": [
+      "A) 5",
+      "B) 7",
+      "C) 9",
+      "D) 12"
+    ],
+    "answer": "C",
+    "explanation": "The Backstage Catalog supports 9 entity kinds: Component, API, System, Group, User, Resource, Template, Location, and Domain. Each kind has specific spec fields and serves a different purpose in the software catalog."
+  },
+  {
+    "id": 89,
+    "topic": "backstage",
+    "domain": "Catalog",
+    "question": "What is the `apiVersion` for most Backstage catalog entities?",
+    "choices": [
+      "A) backstage.io/v1",
+      "B) backstage.io/v1alpha1",
+      "C) catalog.backstage.io/v1",
+      "D) backstage.io/v1beta1"
+    ],
+    "answer": "B",
+    "explanation": "Most Backstage catalog entities use apiVersion: backstage.io/v1alpha1. The exception is Template entities, which use apiVersion: scaffolder.backstage.io/v1beta3."
+  },
+  {
+    "id": 90,
+    "topic": "backstage",
+    "domain": "Catalog",
+    "question": "Which entity kind uses a different apiVersion than all other catalog entities?",
+    "choices": [
+      "A) API",
+      "B) Resource",
+      "C) Template",
+      "D) Domain"
+    ],
+    "answer": "C",
+    "explanation": "Template entities use apiVersion: scaffolder.backstage.io/v1beta3, while all other entity kinds use backstage.io/v1alpha1. This is because Templates are managed by the scaffolder plugin rather than the core catalog."
+  },
+  {
+    "id": 91,
+    "topic": "backstage",
+    "domain": "Catalog",
+    "question": "What are the required fields for any Backstage catalog entity?",
+    "choices": [
+      "A) apiVersion, kind, metadata.name",
+      "B) apiVersion, kind, metadata.name, spec",
+      "C) kind, metadata.name, spec.owner",
+      "D) apiVersion, kind, metadata.name, metadata.namespace"
+    ],
+    "answer": "B",
+    "explanation": "Every Backstage entity requires four fields: apiVersion, kind, metadata.name, and spec. The namespace defaults to 'default' if not specified, and description is optional. The spec content varies by entity kind."
+  },
+  {
+    "id": 92,
+    "topic": "backstage",
+    "domain": "Catalog",
+    "question": "What constraint applies to the `metadata.name` field in Backstage entities?",
+    "choices": [
+      "A) Must be PascalCase",
+      "B) Must be lowercase, alphanumeric, and hyphens only",
+      "C) Can contain any UTF-8 characters",
+      "D) Must start with a letter and can contain underscores"
+    ],
+    "answer": "B",
+    "explanation": "The metadata.name field must be lowercase, using only alphanumeric characters and hyphens. For example, 'my-service' is valid but 'My_Service' is not. The kind field, on the other hand, must be PascalCase (e.g., Component, not component)."
+  },
+  {
+    "id": 93,
+    "topic": "backstage",
+    "domain": "Catalog",
+    "question": "Which annotation connects a catalog entity to the TechDocs plugin?",
+    "choices": [
+      "A) backstage.io/docs-ref",
+      "B) backstage.io/techdocs-ref",
+      "C) techdocs.backstage.io/source",
+      "D) backstage.io/documentation"
+    ],
+    "answer": "B",
+    "explanation": "The annotation backstage.io/techdocs-ref tells the TechDocs plugin where to find the documentation source. Values can be 'dir:.' (same directory as catalog-info.yaml) or a URL. Annotations are the bridge between catalog entities and plugin behavior."
+  },
+  {
+    "id": 94,
+    "topic": "backstage",
+    "domain": "Catalog",
+    "question": "How are entities registered manually in Backstage?",
+    "choices": [
+      "A) By editing the database directly",
+      "B) Via the UI (Create > Register Existing Component) or POST to /api/catalog/locations",
+      "C) By adding files to the plugins/ directory",
+      "D) By running yarn register <url>"
+    ],
+    "answer": "B",
+    "explanation": "Entities can be manually registered via the Backstage UI (Create > Register Existing Component > enter URL to catalog-info.yaml) or via the API (POST /api/catalog/locations with a URL target). Manually registered entities are stored in the database and survive restarts."
+  },
+  {
+    "id": 95,
+    "topic": "backstage",
+    "domain": "Catalog",
+    "question": "In Backstage configuration, catalog location paths using `file:` are relative to which directory?",
+    "choices": [
+      "A) The project root",
+      "B) The packages/backend/ directory",
+      "C) The catalog/ directory",
+      "D) The current working directory"
+    ],
+    "answer": "B",
+    "explanation": "File paths in catalog.locations are relative to packages/backend/, which is where the backend process runs. For example, to reference a file at the project root, you would use '../../my-file.yaml'. This is a common source of confusion when entities fail to appear."
+  },
+  {
+    "id": 96,
+    "topic": "backstage",
+    "domain": "Catalog",
+    "question": "What happens to catalog entities from automated locations when the Backstage instance restarts with an in-memory database?",
+    "choices": [
+      "A) They are lost and must be manually re-registered",
+      "B) They are re-read from the config file locations automatically",
+      "C) They are cached in localStorage",
+      "D) They are stored in a backup file"
+    ],
+    "answer": "B",
+    "explanation": "Entities defined in catalog.locations in app-config.yaml are re-read from config on every restart -- they are not stored in the database. Manually registered entities, however, ARE stored in the database and would be lost with an in-memory database on restart."
+  },
+  {
+    "id": 97,
+    "topic": "backstage",
+    "domain": "Catalog",
+    "question": "What does the `spec.lifecycle` field indicate on a Component entity?",
+    "choices": [
+      "A) The deployment strategy (rolling, blue-green)",
+      "B) The maturity stage (experimental, production, deprecated)",
+      "C) The CI/CD pipeline stage",
+      "D) The version lifecycle (alpha, beta, stable)"
+    ],
+    "answer": "B",
+    "explanation": "The spec.lifecycle field indicates the maturity stage of a component. Common values are 'experimental' (early stage), 'production' (stable and actively maintained), and 'deprecated' (being phased out)."
+  },
+  {
+    "id": 98,
+    "topic": "backstage",
+    "domain": "Catalog",
+    "question": "How is ownership expressed in a Backstage catalog entity?",
+    "choices": [
+      "A) metadata.owner: team-name",
+      "B) spec.owner: group:<group-name> or spec.owner: user:<user-name>",
+      "C) spec.ownedBy: <team-name>",
+      "D) annotations.owner: <team-name>"
+    ],
+    "answer": "B",
+    "explanation": "Ownership is expressed in spec.owner using the format 'group:<group-name>' for team ownership or 'user:<user-name>' for individual ownership. The prefix (group: or user:) is required to identify the entity kind."
+  },
+  {
+    "id": 99,
+    "topic": "backstage",
+    "domain": "Catalog",
+    "question": "Can a single YAML file contain multiple Backstage catalog entities?",
+    "choices": [
+      "A) No, each entity must be in its own file",
+      "B) Yes, separated by --- (YAML document separator)",
+      "C) Yes, by wrapping them in an 'entities' array",
+      "D) Only if they are the same kind"
+    ],
+    "answer": "B",
+    "explanation": "A single YAML file can contain multiple entities separated by --- (the standard YAML document separator). This is useful for co-locating related entities, such as a Component and its API definition."
+  },
+  {
+    "id": 100,
+    "topic": "backstage",
+    "domain": "Catalog",
+    "question": "An entity doesn't appear in the catalog after adding it to app-config.yaml. The entity kind is 'Resource'. What is the most likely cause?",
+    "choices": [
+      "A) The backend hasn't been restarted",
+      "B) The 'Resource' kind is not included in catalog.rules",
+      "C) Resources require a special plugin to be installed",
+      "D) The YAML file has a syntax error"
+    ],
+    "answer": "B",
+    "explanation": "The catalog.rules setting in app-config.yaml defines which entity kinds are allowed globally. If 'Resource' is not in the allowed list, it will be rejected with a 'Not allowed' error. You can also set per-location rules to restrict which kinds are accepted from each source."
+  },
+  {
+    "id": 101,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "Where are frontend plugins registered in a Backstage application?",
+    "choices": [
+      "A) packages/app/src/plugins.ts",
+      "B) packages/app/src/App.tsx",
+      "C) packages/backend/src/index.ts",
+      "D) app-config.yaml"
+    ],
+    "answer": "B",
+    "explanation": "Frontend plugins are registered in packages/app/src/App.tsx. This file contains the route definitions (FlatRoutes), route bindings (bindRoutes), sign-in page configuration, and plugin imports. Backend plugins are registered in packages/backend/src/index.ts."
+  },
+  {
+    "id": 102,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "Where are backend plugins registered in a Backstage application?",
+    "choices": [
+      "A) packages/app/src/App.tsx",
+      "B) packages/backend/src/plugins.ts",
+      "C) packages/backend/src/index.ts",
+      "D) backstage.json"
+    ],
+    "answer": "C",
+    "explanation": "Backend plugins are registered in packages/backend/src/index.ts using backend.add(import('@backstage/plugin-...')). The new backend system uses createBackend() and a declarative plugin registration pattern."
+  },
+  {
+    "id": 103,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "What is the purpose of `bindRoutes` in Backstage's App.tsx?",
+    "choices": [
+      "A) It maps URLs to REST API endpoints",
+      "B) It connects external routes between plugins without hard-coding",
+      "C) It defines authentication routes",
+      "D) It creates route guards for protected pages"
+    ],
+    "answer": "B",
+    "explanation": "bindRoutes connects external routes between plugins. For example, binding catalogPlugin.externalRoutes.createComponent to scaffolderPlugin.routes.root means when the catalog wants to 'Create Component', it navigates to the scaffolder page."
+  },
+  {
+    "id": 104,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "Which component is used to render different page layouts based on entity kind?",
+    "choices": [
+      "A) EntityRouter",
+      "B) EntitySwitch",
+      "C) KindRouter",
+      "D) EntityLayout"
+    ],
+    "answer": "B",
+    "explanation": "EntitySwitch is used to conditionally render different layouts based on entity properties. For example: <EntitySwitch.Case if={isKind('component')}> renders a specific layout for Component entities, while a different case handles APIs, etc."
+  },
+  {
+    "id": 105,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "Which file controls the entity detail page layout in Backstage?",
+    "choices": [
+      "A) packages/app/src/App.tsx",
+      "B) packages/app/src/components/catalog/EntityPage.tsx",
+      "C) packages/app/src/components/EntityDetail.tsx",
+      "D) packages/app/src/pages/CatalogPage.tsx"
+    ],
+    "answer": "B",
+    "explanation": "The entity detail page layout is defined in packages/app/src/components/catalog/EntityPage.tsx. This file uses EntitySwitch for kind-based routing and EntityLayout with EntityLayout.Route for defining tabs within each entity page."
+  },
+  {
+    "id": 106,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "Which version of Material UI does Backstage use?",
+    "choices": [
+      "A) MUI v3",
+      "B) MUI v4",
+      "C) MUI v5",
+      "D) MUI v6"
+    ],
+    "answer": "B",
+    "explanation": "Backstage uses Material UI v4 (@material-ui/core v4.12.2 and @material-ui/icons v4.9.1). Note: MUI v4 uses @material-ui/* package names, while MUI v5+ uses @mui/* package names."
+  },
+  {
+    "id": 107,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "How is custom styling done in Backstage with Material UI?",
+    "choices": [
+      "A) Using CSS modules",
+      "B) Using styled-components",
+      "C) Using makeStyles from @material-ui/core/styles",
+      "D) Using Tailwind CSS"
+    ],
+    "answer": "C",
+    "explanation": "Backstage uses makeStyles from @material-ui/core/styles for custom styling. This provides access to the theme object for consistent spacing (theme.spacing()), colors (theme.palette.*), and typography (theme.typography.*)."
+  },
+  {
+    "id": 108,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "What grid system does Backstage use for laying out cards on entity pages?",
+    "choices": [
+      "A) CSS Grid with 16 columns",
+      "B) Flexbox with custom breakpoints",
+      "C) MUI Grid with 12 columns",
+      "D) Bootstrap grid"
+    ],
+    "answer": "C",
+    "explanation": "Backstage uses MUI's Grid component with a 12-column layout system. Cards are placed within Grid items using xs, sm, md props to control responsive sizing. For example, <Grid item md={6}> takes half the width on medium screens."
+  },
+  {
+    "id": 109,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "What hook provides access to the current entity in an entity page component?",
+    "choices": [
+      "A) useCurrentEntity()",
+      "B) useEntity()",
+      "C) useCatalogEntity()",
+      "D) useEntityContext()"
+    ],
+    "answer": "B",
+    "explanation": "The useEntity() hook from @backstage/plugin-catalog-react provides access to the current entity being viewed. It returns the entity object and loading state, allowing components to read entity metadata, annotations, and spec fields."
+  },
+  {
+    "id": 110,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "What is the `apiVersion` for Backstage Software Template entities?",
+    "choices": [
+      "A) backstage.io/v1alpha1",
+      "B) scaffolder.backstage.io/v1beta3",
+      "C) templates.backstage.io/v1",
+      "D) backstage.io/v1beta1"
+    ],
+    "answer": "B",
+    "explanation": "Software Templates use apiVersion: scaffolder.backstage.io/v1beta3. This is the only entity kind that uses a different apiVersion than the standard backstage.io/v1alpha1."
+  },
+  {
+    "id": 111,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "What are the three main sections of a Backstage Software Template?",
+    "choices": [
+      "A) inputs, actions, results",
+      "B) parameters, steps, output",
+      "C) schema, workflow, artifacts",
+      "D) form, pipeline, deploy"
+    ],
+    "answer": "B",
+    "explanation": "A Software Template has three main sections: parameters (form UI using JSON Schema), steps (ordered actions to execute), and output (links displayed after completion). Template variables use ${{ parameters.fieldName }} syntax."
+  },
+  {
+    "id": 112,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "What template engine does the `fetch:template` scaffolder action use?",
+    "choices": [
+      "A) Handlebars",
+      "B) EJS",
+      "C) Nunjucks",
+      "D) Mustache"
+    ],
+    "answer": "C",
+    "explanation": "The fetch:template scaffolder action uses Nunjucks as its template engine to render template files. Template variables are accessed using ${{ parameters.fieldName }} syntax in the template definition."
+  },
+  {
+    "id": 113,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "Which scaffolder action creates a new GitHub repository?",
+    "choices": [
+      "A) github:create",
+      "B) publish:github",
+      "C) repo:create:github",
+      "D) github:repo:publish"
+    ],
+    "answer": "B",
+    "explanation": "The publish:github action creates a new GitHub repository and pushes the scaffolded content to it. Other publish actions include publish:gitlab for GitLab. The action requires the plugin-scaffolder-backend-module-github module to be installed."
+  },
+  {
+    "id": 114,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "What custom UI field is used for repository URL input in Backstage templates?",
+    "choices": [
+      "A) ui:field: UrlPicker",
+      "B) ui:field: RepoUrlPicker",
+      "C) ui:field: GitHubRepoInput",
+      "D) ui:field: RepositorySelector"
+    ],
+    "answer": "B",
+    "explanation": "The RepoUrlPicker custom UI field provides a specialized repository URL picker with host validation. It supports ui:options.allowedHosts to restrict which git hosting providers can be selected (e.g., ['github.com'])."
+  },
+  {
+    "id": 115,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "Which file controls the sidebar navigation in a Backstage application?",
+    "choices": [
+      "A) packages/app/src/App.tsx",
+      "B) packages/app/src/components/Root.tsx",
+      "C) packages/app/src/components/Sidebar.tsx",
+      "D) packages/app/src/navigation.ts"
+    ],
+    "answer": "B",
+    "explanation": "The sidebar navigation is defined in packages/app/src/components/Root.tsx. SidebarItem components are added here to create navigation links, each with an icon, path (to), and display text."
+  },
+  {
+    "id": 116,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "What component is used to conditionally render UI based on user permissions?",
+    "choices": [
+      "A) PermissionGate",
+      "B) RequirePermission",
+      "C) AuthGuard",
+      "D) PermissionBoundary"
+    ],
+    "answer": "B",
+    "explanation": "The RequirePermission component from @backstage/plugin-permission-react wraps a component and only renders it if the user has the specified permission. For example, using catalogEntityCreatePermission to gate creation actions."
+  },
+  {
+    "id": 117,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "How do you add a new page route in a Backstage application?",
+    "choices": [
+      "A) Add it to the routes section in app-config.yaml",
+      "B) Add a <Route> element inside <FlatRoutes> in App.tsx",
+      "C) Create a new file in the pages/ directory",
+      "D) Register it in packages/backend/src/index.ts"
+    ],
+    "answer": "B",
+    "explanation": "New page routes are added as <Route path=\"/my-page\" element={<MyCustomPage />} /> inside the <FlatRoutes> component in App.tsx. You also need to add a corresponding SidebarItem in Root.tsx for navigation."
+  },
+  {
+    "id": 118,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "What is the `role` field in a frontend plugin's package.json?",
+    "choices": [
+      "A) \"role\": \"frontend-plugin\"",
+      "B) \"role\": \"frontend\"",
+      "C) \"role\": \"web\"",
+      "D) \"role\": \"client\""
+    ],
+    "answer": "B",
+    "explanation": "Frontend plugins have \"role\": \"frontend\" in their package.json, while backend plugins have \"role\": \"backend\". This helps the backstage-cli apply the correct build configuration for each package type."
+  },
+  {
+    "id": 119,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "Which Backstage core component provides a card with title, subtitle, and action buttons?",
+    "choices": [
+      "A) Card from @material-ui/core",
+      "B) InfoCard from @backstage/core-components",
+      "C) EntityCard from @backstage/plugin-catalog",
+      "D) DetailCard from @backstage/core-components"
+    ],
+    "answer": "B",
+    "explanation": "InfoCard from @backstage/core-components provides a styled card component with title, subtitle, and action buttons. Other Backstage-specific components include Table (with sorting/filtering/pagination), StatusOK/StatusError, Progress, Header, Content, and Page."
+  },
+  {
+    "id": 120,
+    "topic": "backstage",
+    "domain": "Customizing",
+    "question": "What frontend function creates a Backstage app instance?",
+    "choices": [
+      "A) createBackstageApp()",
+      "B) createApp()",
+      "C) initApp()",
+      "D) bootstrapApp()"
+    ],
+    "answer": "B",
+    "explanation": "The frontend app is created using createApp() from @backstage/app-defaults. This function accepts configuration for route bindings (bindRoutes), components (like SignInPage), and other app-level settings."
+  }
+]
