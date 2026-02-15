@@ -1,0 +1,95 @@
+# Example Software Template
+# CBA Domain: Customizing Backstage (Software Templates, plugins)
+#
+# Software Templates allow teams to create new components from blueprints.
+# This template demonstrates the scaffolder with a simple form and fetch action.
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: kyverno-policy-template
+  title: Kyverno Policy Starter
+  description: Scaffold a new Kyverno ClusterPolicy with best-practice defaults
+  tags:
+    - kyverno
+    - kubernetes
+    - policy
+spec:
+  owner: group:platform-team
+  type: policy
+
+  parameters:
+    - title: Policy Details
+      required:
+        - policyName
+        - category
+      properties:
+        policyName:
+          title: Policy Name
+          type: string
+          description: Name for the new ClusterPolicy (e.g., require-runasnonroot)
+          pattern: "^[a-z0-9-]+$"
+        category:
+          title: Category
+          type: string
+          description: Policy category
+          enum:
+            - Best Practices
+            - Security
+            - Compliance
+            - Multi-Tenancy
+        severity:
+          title: Severity
+          type: string
+          description: Policy severity level
+          default: medium
+          enum:
+            - low
+            - medium
+            - high
+            - critical
+        enforceMode:
+          title: Enforcement Mode
+          type: string
+          description: Whether to enforce or audit the policy
+          default: Audit
+          enum:
+            - Enforce
+            - Audit
+
+    - title: Repository
+      required:
+        - repoUrl
+      properties:
+        repoUrl:
+          title: Repository Location
+          type: string
+          ui:field: RepoUrlPicker
+          ui:options:
+            allowedHosts:
+              - github.com
+
+  steps:
+    - id: fetch
+      name: Fetch Policy Template
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values:
+          policyName: ${{ parameters.policyName }}
+          category: ${{ parameters.category }}
+          severity: ${{ parameters.severity }}
+          enforceMode: ${{ parameters.enforceMode }}
+
+    - id: publish
+      name: Publish to GitHub
+      action: publish:github
+      input:
+        allowedHosts:
+          - github.com
+        repoUrl: ${{ parameters.repoUrl }}
+        description: "Kyverno policy: ${{ parameters.policyName }}"
+
+  output:
+    links:
+      - title: Repository
+        url: ${{ steps['publish'].output.remoteUrl }}

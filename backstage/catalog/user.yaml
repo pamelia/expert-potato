@@ -1,0 +1,17 @@
+# User entities
+# CBA Domain: Backstage Catalog (entity kinds, ownership)
+#
+# Users represent individual people. They can be members of Groups.
+# The 'name' field must match your GitHub username for the
+# usernameMatchingUserEntityName sign-in resolver to work.
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: pamelia
+  description: Marcus Pamelia - GitHub user
+spec:
+  profile:
+    displayName: Marcus Pamelia
+  memberOf:
+    - platform-team

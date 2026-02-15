@@ -1,0 +1,44 @@
+# Validation Rule: Disallow 'latest' image tag
+# Exam domains: Writing Policies (Validation Rules), Fundamentals (OCI Images)
+#
+# Blocks Pods that use container images with the ':latest' tag or no tag at all.
+# Uses two rules: one to require a tag exists, one to block ':latest'.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-latest-tag
+  annotations:
+    policies.kyverno.io/title: Disallow Latest Tag
+    policies.kyverno.io/category: Best Practices
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Requires all container images to specify an explicit tag that is
+      not 'latest'. This promotes reproducible deployments.
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+    - name: require-image-tag
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "An image tag is required."
+        pattern:
+          spec:
+            containers:
+              - image: "*:*"
+    - name: validate-image-tag
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "Using a mutable image tag e.g. 'latest' is not allowed."
+        pattern:
+          spec:
+            containers:
+              - image: "!*:latest"

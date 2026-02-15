@@ -1,0 +1,25 @@
+# Pod WITH resource requests and limits -- should PASS
+apiVersion: v1
+kind: Pod
+metadata:
+  name: resourced-pod
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.27
+      resources:
+        requests:
+          memory: "64Mi"
+          cpu: "250m"
+        limits:
+          memory: "128Mi"
+---
+# Pod WITHOUT resource requests/limits -- should FAIL
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bare-pod
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.27

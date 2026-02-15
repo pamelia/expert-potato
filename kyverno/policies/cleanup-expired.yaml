@@ -1,0 +1,23 @@
+# Cleanup Policy: Remove Pods with an expired TTL label
+# Exam domains: Writing Policies (Cleanup Policies)
+#
+# This CleanupPolicy deletes Pods in the 'sandbox' namespace that have
+# a 'ttl' label set to 'expired'. Cleanup policies run on a schedule.
+#
+# NOTE: CleanupPolicy is a namespaced resource (not ClusterCleanupPolicy).
+# You must create the 'sandbox' namespace before applying this policy.
+apiVersion: kyverno.io/v2
+kind: CleanupPolicy
+metadata:
+  name: cleanup-expired-pods
+  namespace: sandbox
+spec:
+  match:
+    any:
+      - resources:
+          kinds:
+            - Pod
+          selector:
+            matchLabels:
+              ttl: expired
+  schedule: "*/5 * * * *"

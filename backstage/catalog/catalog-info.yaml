@@ -1,0 +1,61 @@
+# Example System and Component entities for Backstage Catalog
+# CBA Domain: Backstage Catalog (populating, annotations, descriptor format)
+#
+# A System groups related Components together.
+# A Component represents a piece of software (service, website, library).
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: expert-potato
+  description: KCA and CBA exam prep lab environment
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+  tags:
+    - kyverno
+    - backstage
+    - exam-prep
+spec:
+  owner: group:platform-team
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: kyverno-policies
+  description: Kyverno policy examples for KCA exam prep
+  annotations:
+    backstage.io/techdocs-ref: dir:../../kyverno
+    github.com/project-slug: your-org/expert-potato
+  tags:
+    - kyverno
+    - kubernetes
+    - policy
+  links:
+    - url: https://kyverno.io/docs/
+      title: Kyverno Docs
+      icon: docs
+spec:
+  type: library
+  lifecycle: experimental
+  owner: group:platform-team
+  system: expert-potato
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: backstage-app
+  description: Backstage instance for CBA exam prep
+  annotations:
+    backstage.io/techdocs-ref: dir:../../backstage
+  tags:
+    - backstage
+    - developer-portal
+  links:
+    - url: https://backstage.io/docs/
+      title: Backstage Docs
+      icon: docs
+spec:
+  type: website
+  lifecycle: experimental
+  owner: group:platform-team
+  system: expert-potato

@@ -1,0 +1,38 @@
+# Validation Rule: Require resource requests and limits
+# Exam domains: Writing Policies (Validation Rules, Background Scans)
+#
+# Ensures every container in a Pod specifies CPU and memory requests
+# and memory limits. This is a common best practice for cluster stability.
+# background: true enables scanning of existing resources.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-requests-limits
+  annotations:
+    policies.kyverno.io/title: Require Resource Requests and Limits
+    policies.kyverno.io/category: Best Practices
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Requires all containers to specify CPU/memory requests and
+      memory limits. Helps prevent resource contention on the cluster.
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+    - name: validate-resources
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "CPU and memory resource requests and limits are required."
+        pattern:
+          spec:
+            containers:
+              - resources:
+                  requests:
+                    memory: "?*"
+                    cpu: "?*"
+                  limits:
+                    memory: "?*"

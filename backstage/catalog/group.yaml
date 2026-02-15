@@ -1,0 +1,18 @@
+# Example Group entity
+# CBA Domain: Backstage Catalog (entity kinds, ownership model)
+#
+# Groups represent teams or organizational units.
+# Components and APIs reference groups via the 'owner' field.
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: platform-team
+  description: Platform engineering team responsible for infrastructure and developer tools
+  annotations:
+    backstage.io/edit-url: https://github.com/your-org/expert-potato/edit/main/backstage/catalog/group.yaml
+spec:
+  type: team
+  profile:
+    displayName: Platform Team
+    email: platform@example.com
+  children: []

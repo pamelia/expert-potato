@@ -1,0 +1,13 @@
+# Expected result: labels are added by the mutation policy
+apiVersion: v1
+kind: Pod
+metadata:
+  name: unlabeled-pod
+  labels:
+    app: nginx
+    managed-by: kyverno
+    environment: dev
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.27
