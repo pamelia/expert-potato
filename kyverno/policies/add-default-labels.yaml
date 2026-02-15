@@ -1,0 +1,31 @@
+# Mutation Rule: Add default labels to Pods
+# Exam domains: Writing Policies (Mutation Rules), Applying Policies
+#
+# This ClusterPolicy mutates incoming Pods by adding default labels
+# if they are not already present. Demonstrates patchStrategicMerge.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: add-default-labels
+  annotations:
+    policies.kyverno.io/title: Add Default Labels
+    policies.kyverno.io/category: Best Practices
+    policies.kyverno.io/severity: low
+    policies.kyverno.io/description: >-
+      Adds default 'managed-by: kyverno' and 'environment: dev' labels
+      to Pods that do not already have them.
+spec:
+  background: false
+  rules:
+    - name: add-labels
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      mutate:
+        patchStrategicMerge:
+          metadata:
+            labels:
+              +(managed-by): kyverno
+              +(environment): dev

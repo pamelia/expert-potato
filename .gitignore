@@ -1,0 +1,24 @@
+# Node / Backstage
+node_modules/
+dist/
+dist-types/
+.cache/
+*.tsbuildinfo
+
+# Backstage scaffolded app (if created inside this repo)
+backstage-app/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local

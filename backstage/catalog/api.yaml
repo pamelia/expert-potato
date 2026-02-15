@@ -1,0 +1,49 @@
+# Example API entity
+# CBA Domain: Backstage Catalog (entity kinds, annotations)
+#
+# API entities describe interfaces that components expose or consume.
+# The 'definition' field can contain OpenAPI, AsyncAPI, GraphQL, or gRPC specs.
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: kyverno-policy-api
+  description: Example API representing the Kyverno policy management interface
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+  tags:
+    - kyverno
+    - rest
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:platform-team
+  system: expert-potato
+  definition: |
+    openapi: 3.0.0
+    info:
+      title: Kyverno Policy API (Example)
+      version: 1.0.0
+      description: >
+        Example OpenAPI spec for exam prep. In a real setup, this would
+        describe the Kyverno admission webhook or a policy management API.
+    paths:
+      /policies:
+        get:
+          summary: List all policies
+          responses:
+            '200':
+              description: A list of policies
+      /policies/{name}:
+        get:
+          summary: Get a policy by name
+          parameters:
+            - name: name
+              in: path
+              required: true
+              schema:
+                type: string
+          responses:
+            '200':
+              description: A single policy
+            '404':
+              description: Policy not found

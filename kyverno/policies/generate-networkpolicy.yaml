@@ -1,0 +1,45 @@
+# Generation Rule: Create a default-deny NetworkPolicy for new Namespaces
+# Exam domains: Writing Policies (Generation Rules), Fundamentals of Kyverno
+#
+# When a new Namespace is created, this policy automatically generates
+# a default-deny-ingress NetworkPolicy inside it.
+# The 'synchronize: true' flag keeps the generated resource in sync --
+# if someone deletes it, Kyverno will recreate it.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: generate-default-deny
+  annotations:
+    policies.kyverno.io/title: Generate Default Deny NetworkPolicy
+    policies.kyverno.io/category: Security
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Generates a default-deny ingress NetworkPolicy whenever a new
+      Namespace is created, ensuring zero-trust networking by default.
+spec:
+  rules:
+    - name: default-deny-ingress
+      match:
+        any:
+          - resources:
+              kinds:
+                - Namespace
+      exclude:
+        any:
+          - resources:
+              namespaces:
+                - kube-system
+                - kube-public
+                - kube-node-lease
+                - kyverno
+      generate:
+        apiVersion: networking.k8s.io/v1
+        kind: NetworkPolicy
+        name: default-deny-ingress
+        namespace: "{{request.object.metadata.name}}"
+        synchronize: true
+        data:
+          spec:
+            podSelector: {}
+            policyTypes:
+              - Ingress

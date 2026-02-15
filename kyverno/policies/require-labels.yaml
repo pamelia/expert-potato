@@ -1,0 +1,32 @@
+# Validation Rule: Require a "team" label on all Pods
+# Exam domains: Writing Policies (Validation Rules), Applying Policies (Resource Selection)
+#
+# This ClusterPolicy enforces that every Pod has a metadata.labels.team field.
+# failureAction: Enforce means non-compliant resources are blocked.
+# Change to "Audit" to only report violations without blocking.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-labels
+  annotations:
+    policies.kyverno.io/title: Require Team Label
+    policies.kyverno.io/category: Best Practices
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Requires all Pods to have a 'team' label for ownership tracking.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: check-team-label
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "The label 'team' is required on all Pods."
+        pattern:
+          metadata:
+            labels:
+              team: "?*"

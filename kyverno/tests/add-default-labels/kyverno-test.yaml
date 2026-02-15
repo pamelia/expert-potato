@@ -1,0 +1,24 @@
+# Kyverno CLI test: add-default-labels mutation policy
+# Run with: kyverno test kyverno/tests/add-default-labels/
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: add-default-labels-test
+policies:
+  - ../../policies/add-default-labels.yaml
+resources:
+  - resources.yaml
+results:
+  - policy: add-default-labels
+    rule: add-labels
+    resources:
+      - unlabeled-pod
+    kind: Pod
+    patchedResources: patched-unlabeled-pod.yaml
+    result: pass
+  - policy: add-default-labels
+    rule: add-labels
+    resources:
+      - already-labeled-pod
+    kind: Pod
+    result: skip

@@ -1,0 +1,23 @@
+# Pod WITH the required 'team' label -- should PASS
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-pod
+  labels:
+    team: backend
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.27
+---
+# Pod WITHOUT the required 'team' label -- should FAIL
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-pod
+  labels:
+    app: nginx
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.27

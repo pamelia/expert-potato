@@ -1,0 +1,29 @@
+# Pod with a specific image tag -- should PASS
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tagged-pod
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.27
+---
+# Pod using :latest tag -- should FAIL
+apiVersion: v1
+kind: Pod
+metadata:
+  name: latest-pod
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+---
+# Pod with no tag at all -- should FAIL
+apiVersion: v1
+kind: Pod
+metadata:
+  name: no-tag-pod
+spec:
+  containers:
+    - name: nginx
+      image: nginx

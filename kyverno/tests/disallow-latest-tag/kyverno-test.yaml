@@ -1,0 +1,50 @@
+# Kyverno CLI test: disallow-latest-tag policy
+# Run with: kyverno test kyverno/tests/disallow-latest-tag/
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: disallow-latest-tag-test
+policies:
+  - ../../policies/disallow-latest-tag.yaml
+resources:
+  - resources.yaml
+results:
+  # tagged-pod (nginx:1.27) -- should pass both rules
+  - policy: disallow-latest-tag
+    rule: require-image-tag
+    resources:
+      - tagged-pod
+    kind: Pod
+    result: pass
+  - policy: disallow-latest-tag
+    rule: validate-image-tag
+    resources:
+      - tagged-pod
+    kind: Pod
+    result: pass
+  # latest-pod (nginx:latest) -- passes require-image-tag, fails validate-image-tag
+  - policy: disallow-latest-tag
+    rule: require-image-tag
+    resources:
+      - latest-pod
+    kind: Pod
+    result: pass
+  - policy: disallow-latest-tag
+    rule: validate-image-tag
+    resources:
+      - latest-pod
+    kind: Pod
+    result: fail
+  # no-tag-pod (nginx) -- fails require-image-tag, passes validate-image-tag
+  - policy: disallow-latest-tag
+    rule: require-image-tag
+    resources:
+      - no-tag-pod
+    kind: Pod
+    result: fail
+  - policy: disallow-latest-tag
+    rule: validate-image-tag
+    resources:
+      - no-tag-pod
+    kind: Pod
+    result: pass
