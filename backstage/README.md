@@ -48,41 +48,16 @@ catalog:
         - allow: [Template]
 ```
 
-## Key Concepts by Exam Domain
+## Study Guides by Exam Domain
 
-### 1. Backstage Development Workflow (24%)
+Detailed, hands-on study guides for each CBA exam domain. Each guide walks through the concepts using this repo's actual code and configurations.
 
-- **Local dev**: `yarn start` runs both frontend (port 3000) and backend (port 7007)
-- **TypeScript compilation**: Backstage uses TypeScript; compile with `yarn tsc`
-- **Dependencies**: Managed with Yarn workspaces (`packages/app` and `packages/backend`)
-- **Docker build**: `yarn build:backend && docker image build . -t backstage`
-
-### 2. Backstage Infrastructure (22%)
-
-- **Framework**: Backstage is built on a plugin architecture with a React frontend and Node.js backend
-- **Configuration**: `app-config.yaml` is the central config file (database, auth, integrations)
-- **Client-server**: Frontend makes API calls to backend plugins (e.g., `/api/catalog/entities`)
-- **Production deploy**: Typically containerized and deployed to Kubernetes
-
-### 3. Backstage Catalog (22%)
-
-Covered by the example entities in `catalog/`:
-
-- **Entity kinds**: System, Component, API, Group, User, Resource, Template
-- **Descriptor format**: YAML files with `apiVersion: backstage.io/v1alpha1`
-- **Annotations**: Metadata key-value pairs (e.g., `backstage.io/techdocs-ref`, `github.com/project-slug`)
-- **Ownership**: Components reference Groups/Users via `spec.owner`
-- **Manual registration**: Upload entity YAML via the UI or API
-- **Automated ingestion**: Configure `catalog.locations` in `app-config.yaml`
-- **Entity relationships**: `spec.system`, `spec.owner`, `spec.memberOf`, `spec.dependsOn`
-
-### 4. Customizing Backstage (32%)
-
-- **Frontend plugins**: React components that extend the UI (e.g., catalog pages, dashboards)
-- **Backend plugins**: Node.js modules that provide APIs (e.g., scaffolder, techdocs)
-- **Software Templates**: `catalog/template.yaml` shows how to define scaffolder templates
-- **Material UI**: Backstage uses MUI for its component library
-- **Plugin customization**: Override or wrap existing plugin components in `packages/app/src`
+| Domain | Weight | Guide |
+|---|---|---|
+| 1. Backstage Development Workflow | 24% | [domain-1-development-workflow.md](domain-1-development-workflow.md) |
+| 2. Backstage Infrastructure | 22% | [domain-2-infrastructure.md](domain-2-infrastructure.md) |
+| 3. Backstage Catalog | 22% | [domain-3-catalog.md](domain-3-catalog.md) |
+| 4. Customizing Backstage | 32% | [domain-4-customizing.md](domain-4-customizing.md) |
 
 ## Exercises
 
