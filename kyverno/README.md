@@ -49,58 +49,18 @@ kyverno apply policies/require-requests-limits.yaml \
   --policy-report
 ```
 
-## Key Concepts by Exam Domain
+## Study Guides by Exam Domain
 
-### 1. Fundamentals of Kyverno (18%)
+Detailed, hands-on study guides for each KCA exam domain. Each guide walks through the concepts using this repo's policies, tests, and cluster setup.
 
-- **Policies & Rules**: Each `ClusterPolicy` contains one or more `rules`. A rule has `match`/`exclude` selectors and an action (validate, mutate, generate).
-- **Admission Controllers**: Kyverno runs as a dynamic admission controller via webhooks. Requests are intercepted before persistence.
-- **OCI Images**: Kyverno can validate image tags, signatures, and attestations. See `disallow-latest-tag.yaml`.
-
-### 2. Installation, Configuration, and Upgrades (18%)
-
-- Covered by `setup.sh` in the repo root (Helm install, CRDs, namespace).
-- Explore: `kubectl get crd | grep kyverno`
-- Check controller flags: `kubectl get deploy -n kyverno kyverno-admission-controller -o yaml`
-
-### 3. Kyverno CLI (12%)
-
-- `kyverno apply` -- dry-run policies against resources
-- `kyverno test` -- run structured test suites
-- `kyverno jp` -- evaluate JMESPath expressions
-- Install: `brew install kyverno`
-
-### 4. Applying Policies (10%)
-
-- `match`/`exclude` blocks control which resources a rule applies to
-- `validationFailureAction: Enforce` blocks non-compliant resources
-- `validationFailureAction: Audit` only reports violations
-- `background: true` enables scanning existing resources
-
-### 5. Writing Policies (32%)
-
-Covered by the example policies:
-
-- **Validation**: `require-labels.yaml`, `require-requests-limits.yaml`
-- **Mutation**: `add-default-labels.yaml` (patchStrategicMerge, conditional anchors)
-- **Generation**: `generate-networkpolicy.yaml` (synchronize, templating)
-- **Preconditions**: `disallow-latest-tag.yaml` (check request.operation)
-- **Background Scans**: `require-requests-limits.yaml` (background: true)
-- **Cleanup**: `cleanup-expired.yaml` (schedule-based resource deletion)
-- **Autogen**: Apply a Pod policy and check how it auto-generates for Deployments, StatefulSets, etc.
-
-### 6. Policy Reporting and Auditing (10%)
-
-```bash
-# View policy reports (created for Audit-mode policies)
-kubectl get policyreport -A
-kubectl get clusterpolicyreport
-
-# Describe a report to see pass/fail/warn/error/skip counts
-kubectl describe policyreport -n default
-
-# Switch a policy between Audit and Enforce to see the difference
-```
+| Domain | Weight | Guide |
+|---|---|---|
+| 1. Fundamentals of Kyverno | 18% | [domain-1-fundamentals.md](domain-1-fundamentals.md) |
+| 2. Installation, Configuration, and Upgrades | 18% | [domain-2-installation.md](domain-2-installation.md) |
+| 3. Kyverno CLI | 12% | [domain-3-cli.md](domain-3-cli.md) |
+| 4. Applying Policies | 10% | [domain-4-applying-policies.md](domain-4-applying-policies.md) |
+| 5. Writing Policies | 32% | [domain-5-writing-policies.md](domain-5-writing-policies.md) |
+| 6. Policy Reporting and Auditing | 10% | [domain-6-reporting.md](domain-6-reporting.md) |
 
 ## Exercises
 
