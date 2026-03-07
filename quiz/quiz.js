@@ -6,6 +6,7 @@ let currentIndex = 0;
 let correctCount = 0;
 let wrongCount = 0;
 let answered = [];
+let selectedTopic = null; // 'kyverno', 'backstage', or null (both)
 
 function shuffle(arr) {
   const a = [...arr];
@@ -16,10 +17,40 @@ function shuffle(arr) {
   return a;
 }
 
+// --- Topic selection ---
+
+function selectTopic(topic) {
+  if (selectedTopic === topic) {
+    // Deselect
+    selectedTopic = null;
+    document.getElementById('card-kyverno').classList.remove('selected');
+    document.getElementById('card-backstage').classList.remove('selected');
+    document.getElementById('start-btn').disabled = true;
+    return;
+  }
+
+  selectedTopic = topic;
+  document.getElementById('card-kyverno').classList.toggle('selected', topic === 'kyverno');
+  document.getElementById('card-backstage').classList.toggle('selected', topic === 'backstage');
+  document.getElementById('start-btn').disabled = false;
+}
+
+function getFilteredQuestions() {
+  if (!selectedTopic) return allQuestions;
+  return allQuestions.filter(q => q.topic === selectedTopic);
+}
+
+function getTopicLabel() {
+  if (selectedTopic === 'kyverno') return 'Kyverno (KCA)';
+  if (selectedTopic === 'backstage') return 'Backstage (CBA)';
+  return 'KCA + CBA';
+}
+
 // --- Session persistence ---
 
 function saveSession() {
   const session = {
+    selectedTopic,
     questionIds: questions.map(q => q.id),
     currentIndex,
     correctCount,
@@ -67,6 +98,7 @@ function restoreSession(session) {
     return false;
   }
 
+  selectedTopic = session.selectedTopic || null;
   currentIndex = session.currentIndex;
   correctCount = session.correctCount;
   wrongCount = session.wrongCount;
@@ -92,10 +124,15 @@ async function loadQuestions() {
     return;
   }
 
+  // Update question counts in topic cards
+  const kyvernoCount = allQuestions.filter(q => q.topic === 'kyverno').length;
+  const backstageCount = allQuestions.filter(q => q.topic === 'backstage').length;
+  document.getElementById('count-kyverno').textContent = kyvernoCount + ' questions';
+  document.getElementById('count-backstage').textContent = backstageCount + ' questions';
+
   // Check for an existing session
   const session = loadSession();
   if (session && session.currentIndex < session.questionIds.length) {
-    // Show resume option on start screen
     showResumeOption(session);
   }
 }
@@ -108,12 +145,16 @@ function showResumeOption(session) {
     ? Math.round((session.correctCount / answeredCount) * 100)
     : 0;
 
+  const topicName = session.selectedTopic === 'kyverno' ? 'Kyverno (KCA)'
+    : session.selectedTopic === 'backstage' ? 'Backstage (CBA)'
+    : 'KCA + CBA';
+
   // Add resume info and button
   const resumeDiv = document.createElement('div');
   resumeDiv.id = 'resume-section';
   resumeDiv.innerHTML =
     '<div style="margin-bottom: 24px; padding: 16px 20px; background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2); border-radius: 10px; text-align: center;">' +
-      '<p style="margin-bottom: 8px; color: var(--text-muted); font-size: 14px;">Session in progress</p>' +
+      '<p style="margin-bottom: 8px; color: var(--text-muted); font-size: 14px;">Session in progress &middot; ' + topicName + '</p>' +
       '<p style="margin-bottom: 0; color: var(--text); font-size: 16px; font-weight: 600;">' +
         'Question ' + (session.currentIndex + 1) + ' / ' + total +
         ' &middot; ' + pct + '% pass rate' +
@@ -122,15 +163,9 @@ function showResumeOption(session) {
     '<button class="start-btn" onclick="resumeQuiz()" style="margin-bottom: 12px;">Resume Exam</button>' +
     '<br>';
 
-  // Insert before the existing start button
-  const existingBtn = startScreen.querySelector('.start-btn');
-  startScreen.insertBefore(resumeDiv, existingBtn);
-
-  // Change the existing start button to "New Exam" with secondary style
-  existingBtn.textContent = 'Start New Exam';
-  existingBtn.style.background = 'transparent';
-  existingBtn.style.border = '1px solid var(--border)';
-  existingBtn.style.color = 'var(--text-muted)';
+  // Insert before the topic grid
+  const topicGrid = startScreen.querySelector('.topic-grid');
+  startScreen.insertBefore(resumeDiv, topicGrid);
 }
 
 function resumeQuiz() {
@@ -157,7 +192,7 @@ function startQuiz() {
   correctCount = 0;
   wrongCount = 0;
   answered = [];
-  questions = shuffle(allQuestions);
+  questions = shuffle(getFilteredQuestions());
   document.getElementById('start-screen').classList.add('hidden');
   document.getElementById('results-screen').classList.add('hidden');
   document.getElementById('quiz-screen').classList.remove('hidden');
@@ -277,26 +312,47 @@ function showResults() {
     : 'FAILED (' + correctCount + '/' + total + ' correct, 66% required)';
   document.getElementById('result-label').style.color = passed ? 'var(--green)' : 'var(--red)';
 
+  // Topic breakdown cards: show both if mixed, only the relevant one if single topic
   const kyvernoAnswers = answered.filter(a => a.question.topic === 'kyverno');
   const backstageAnswers = answered.filter(a => a.question.topic === 'backstage');
 
-  const kyvernoCorrect = kyvernoAnswers.filter(a => a.isCorrect).length;
-  const backstageCorrect = backstageAnswers.filter(a => a.isCorrect).length;
+  const kyvernoBreakdown = document.getElementById('kyverno-breakdown');
+  const backstageBreakdown = document.getElementById('backstage-breakdown');
 
-  const kyvernoPct = kyvernoAnswers.length > 0 ? Math.round((kyvernoCorrect / kyvernoAnswers.length) * 100) : 0;
-  const backstagePct = backstageAnswers.length > 0 ? Math.round((backstageCorrect / backstageAnswers.length) * 100) : 0;
+  if (kyvernoAnswers.length > 0) {
+    kyvernoBreakdown.classList.remove('hidden');
+    const kyvernoCorrect = kyvernoAnswers.filter(a => a.isCorrect).length;
+    const kyvernoPct = Math.round((kyvernoCorrect / kyvernoAnswers.length) * 100);
+    document.getElementById('kyverno-score').textContent = kyvernoPct + '%';
+    document.getElementById('kyverno-score').style.color = kyvernoPct >= 66 ? 'var(--green)' : 'var(--red)';
+    document.getElementById('kyverno-detail').textContent = kyvernoCorrect + '/' + kyvernoAnswers.length + ' correct';
+  } else {
+    kyvernoBreakdown.classList.add('hidden');
+  }
 
-  document.getElementById('kyverno-score').textContent = kyvernoPct + '%';
-  document.getElementById('kyverno-score').style.color = kyvernoPct >= 66 ? 'var(--green)' : 'var(--red)';
-  document.getElementById('kyverno-detail').textContent = kyvernoCorrect + '/' + kyvernoAnswers.length + ' correct';
+  if (backstageAnswers.length > 0) {
+    backstageBreakdown.classList.remove('hidden');
+    const backstageCorrect = backstageAnswers.filter(a => a.isCorrect).length;
+    const backstagePct = Math.round((backstageCorrect / backstageAnswers.length) * 100);
+    document.getElementById('backstage-score').textContent = backstagePct + '%';
+    document.getElementById('backstage-score').style.color = backstagePct >= 66 ? 'var(--green)' : 'var(--red)';
+    document.getElementById('backstage-detail').textContent = backstageCorrect + '/' + backstageAnswers.length + ' correct';
+  } else {
+    backstageBreakdown.classList.add('hidden');
+  }
 
-  document.getElementById('backstage-score').textContent = backstagePct + '%';
-  document.getElementById('backstage-score').style.color = backstagePct >= 66 ? 'var(--green)' : 'var(--red)';
-  document.getElementById('backstage-detail').textContent = backstageCorrect + '/' + backstageAnswers.length + ' correct';
+  // If single topic, make the breakdown card full width
+  const breakdownGrid = document.querySelector('.result-breakdown');
+  if (!kyvernoAnswers.length || !backstageAnswers.length) {
+    breakdownGrid.style.gridTemplateColumns = '1fr';
+  } else {
+    breakdownGrid.style.gridTemplateColumns = '1fr 1fr';
+  }
 
+  // Domain breakdown
   const domains = {};
   answered.forEach(a => {
-    const key = a.question.topic + ' - ' + a.question.domain;
+    const key = a.question.domain;
     if (!domains[key]) domains[key] = { correct: 0, total: 0 };
     domains[key].total++;
     if (a.isCorrect) domains[key].correct++;
@@ -318,6 +374,7 @@ function showResults() {
 function restartSession() {
   if (!confirm('This will discard your current progress. Are you sure?')) return;
   clearSession();
+  selectedTopic = null;
   // Reset UI back to start screen
   document.getElementById('quiz-screen').classList.add('hidden');
   document.getElementById('results-screen').classList.add('hidden');
@@ -325,21 +382,25 @@ function restartSession() {
   // Remove resume section if it exists
   const resumeEl = document.getElementById('resume-section');
   if (resumeEl) resumeEl.remove();
-  // Reset start button style
-  const startBtn = document.getElementById('start-screen').querySelector('.start-btn');
-  if (startBtn) {
-    startBtn.textContent = 'Start Exam';
-    startBtn.style.background = '';
-    startBtn.style.border = '';
-    startBtn.style.color = '';
-  }
+  // Reset topic selection
+  document.getElementById('card-kyverno').classList.remove('selected');
+  document.getElementById('card-backstage').classList.remove('selected');
+  document.getElementById('start-btn').disabled = true;
 }
 
 function restartQuiz() {
   clearSession();
-  questions = shuffle(allQuestions);
+  // Go back to topic selection
+  selectedTopic = null;
   document.getElementById('results-screen').classList.add('hidden');
-  startQuiz();
+  document.getElementById('start-screen').classList.remove('hidden');
+  // Reset topic selection state
+  document.getElementById('card-kyverno').classList.remove('selected');
+  document.getElementById('card-backstage').classList.remove('selected');
+  document.getElementById('start-btn').disabled = true;
+  // Remove resume section if it exists
+  const resumeEl = document.getElementById('resume-section');
+  if (resumeEl) resumeEl.remove();
 }
 
 // Load on page load
